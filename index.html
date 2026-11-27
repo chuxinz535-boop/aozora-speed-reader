@@ -1,0 +1,2055 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>青空文庫 速読</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eef2f5;
+        --surface: #ffffff;
+        --surface-2: #e3eaf0;
+        --ink: #182430;
+        --ink-soft: #4c5d6d;
+        --ink-faint: #8598a8;
+        --line: #cfdae3;
+        --accent: #1f5fa8;
+        --accent-strong: #17497f;
+        --accent-ink: #ffffff;
+        --stage-bg: #ffffff;
+        --stage-ink: #131c24;
+        --word-line: rgba(19, 28, 36, .38);
+        --danger: #b3372c;
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1218;
+          --surface: #161e27;
+          --surface-2: #1f2a36;
+          --ink: #e7edf3;
+          --ink-soft: #a9bac9;
+          --ink-faint: #6e8296;
+          --line: #2c3a48;
+          --accent: #5f9ede;
+          --accent-strong: #8ab6e8;
+          --accent-ink: #0d1520;
+          --stage-bg: #131a22;
+          --stage-ink: #eef3f8;
+          --word-line: rgba(238, 243, 248, .38);
+          --danger: #e08a80;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      button, select, input, textarea { font: inherit; color: inherit; }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      button { cursor: pointer; }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 56px; }
+
+      /* ---------- library ---------- */
+      .lead { margin: 6px 0 18px; }
+      .lead h1 { font-family: "Noto Serif JP", serif; font-size: 1.55rem; margin: 0 0 6px; letter-spacing: .02em; }
+      .lead p { margin: 0; color: var(--ink-soft); font-size: .92rem; line-height: 1.7; }
+      .work-list { display: grid; gap: 12px; }
+      @media (min-width: 640px) { .work-list { grid-template-columns: 1fr 1fr; } }
+      .work-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 16px 16px 14px; text-align: left; width: 100%;
+        display: flex; flex-direction: column; gap: 6px;
+      }
+      .work-card:hover { border-color: var(--accent); }
+      .work-card .wc-title { font-family: "Noto Serif JP", serif; font-size: 1.2rem; font-weight: 700; }
+      .work-card .wc-author { color: var(--ink-soft); font-size: .85rem; }
+      .work-card .wc-excerpt { color: var(--ink-soft); font-size: .85rem; line-height: 1.75; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+      .work-card .wc-meta { margin-top: auto; padding-top: 6px; display: flex; gap: 14px; color: var(--ink-faint); font-size: .78rem; flex-wrap: wrap; }
+      .work-card .wc-go { color: var(--accent); font-weight: 700; font-size: .85rem; }
+      .load-box { margin-top: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+      .load-box h2 { font-size: 1rem; margin: 0 0 6px; }
+      .load-box p { margin: 0 0 12px; color: var(--ink-soft); font-size: .85rem; line-height: 1.7; }
+      .load-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+      .btn {
+        border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+        border-radius: 10px; padding: 8px 16px; font-weight: 500; min-height: 44px;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      }
+      .btn:hover { border-color: var(--accent); }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+      .btn.primary:hover { background: var(--accent-strong); }
+      .btn:disabled { opacity: .45; cursor: default; }
+      .paste-area { margin-top: 12px; }
+      .paste-area textarea {
+        width: 100%; min-height: 110px; border: 1px solid var(--line); border-radius: 10px;
+        background: var(--bg); padding: 10px 12px; line-height: 1.7; resize: vertical;
+      }
+      .paste-area .load-row { margin-top: 10px; }
+      .paste-area input[type="text"] {
+        border: 1px solid var(--line); border-radius: 10px; background: var(--bg);
+        padding: 8px 12px; min-height: 44px; flex: 1 1 180px;
+      }
+      .src-note { margin-top: 22px; color: var(--ink-faint); font-size: .78rem; line-height: 1.8; }
+      .src-note a { color: var(--accent); }
+
+      /* ---------- reader ---------- */
+      .reader-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+      .reader-head .r-title { font-family: "Noto Serif JP", serif; font-size: 1.25rem; font-weight: 700; }
+      .reader-head .r-author { color: var(--ink-soft); font-size: .88rem; }
+      .reader-head .spacer { flex: 1; }
+      .link-btn { background: none; border: none; color: var(--accent); font-weight: 700; padding: 8px 6px; min-height: 44px; }
+      .stage {
+        position: relative; background: var(--stage-bg); color: var(--stage-ink);
+        border: 1px solid var(--line); border-radius: 18px;
+        min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        padding: 34px 20px 30px; text-align: center; user-select: none; -webkit-user-select: none;
+        touch-action: manipulation; cursor: pointer; overflow: hidden;
+      }
+      .stage .ctx { font-family: "Noto Serif JP", serif; color: var(--ink-faint); font-size: .95rem; line-height: 1.6; width: 100%; min-width: 0; max-width: 34em; min-height: 1.6em; }
+      .stage.no-context .ctx { visibility: hidden; }
+      .stage .ctx.next { margin-top: 14px; }
+      .stage .ctx.prev { margin-bottom: 14px; }
+      /* フレーズ表示は通常のインライン流れ（block）にする。
+         以前は display:flex で中央寄せしていたが、その場合フレーズ内の単語spanが
+         flexアイテムになり、日本語は最小コンテンツ幅が1字まで縮むため、
+         iPhoneなど幅の狭い画面で各アイテムが1字幅まで圧縮され、
+         文字が1文字ずつ縦に並ぶ崩れが起きていた。 */
+      .stage .flash {
+        font-family: "Noto Serif JP", serif; font-weight: 700; line-height: 1.45;
+        font-size: clamp(1.45rem, 7.2vw, 2rem); letter-spacing: .02em;
+        width: 100%; min-width: 0; max-width: 100%; overflow-wrap: break-word;
+        min-height: 1.45em; text-align: center;
+      }
+      .stage.fs-small .flash { font-size: clamp(1.1rem, 5.4vw, 1.5rem); }
+      .stage.fs-large .flash { font-size: clamp(1.85rem, 9.2vw, 2.6rem); }
+      .stage .guide { width: 46px; height: 3px; border-radius: 2px; background: var(--accent); opacity: .55; margin: 10px auto 0; }
+      .stage .tap-hint {
+        position: absolute; left: 0; right: 0; bottom: 10px; text-align: center;
+        color: var(--ink-faint); font-size: .75rem; pointer-events: none;
+      }
+      .stage .paused-badge {
+        position: absolute; top: 12px; right: 14px; font-size: .72rem; font-weight: 700;
+        color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 3px 10px;
+      }
+      .progress-wrap { margin: 16px 2px 4px; }
+      .progress {
+        position: relative; height: 28px; display: flex; align-items: center; cursor: pointer; touch-action: manipulation;
+      }
+      .progress .track { position: absolute; left: 0; right: 0; height: 8px; border-radius: 4px; background: var(--surface-2); }
+      .progress .fill { position: absolute; left: 0; height: 8px; border-radius: 4px; background: var(--accent); width: 0%; }
+      .progress .knob {
+        position: absolute; width: 20px; height: 20px; border-radius: 50%;
+        background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,.25);
+        transform: translateX(-50%); left: 0%;
+      }
+      .pos-line { display: flex; justify-content: space-between; gap: 10px; color: var(--ink-soft); font-size: .8rem; flex-wrap: wrap; }
+      .controls { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 6px; flex-wrap: wrap; }
+      .ctl-btn {
+        width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line);
+        background: var(--surface); color: var(--ink); display: inline-flex; align-items: center; justify-content: center;
+      }
+      .ctl-btn:hover { border-color: var(--accent); color: var(--accent); }
+      .ctl-btn svg { width: 22px; height: 22px; fill: currentColor; }
+      .ctl-btn.main { width: 68px; height: 68px; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .ctl-btn.main:hover { background: var(--accent-strong); color: var(--accent-ink); }
+      .ctl-btn.main svg { width: 28px; height: 28px; }
+      .ctl-btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-top: 14px; }
+      .panel h3 { margin: 0 0 10px; font-size: .85rem; color: var(--ink-soft); font-weight: 700; }
+      .speed-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .speed-val { font-size: 1.3rem; font-weight: 700; min-width: 5.2em; }
+      .speed-val small { font-size: .75rem; color: var(--ink-soft); font-weight: 500; }
+      input[type="range"] { flex: 1 1 200px; accent-color: var(--accent); height: 36px; }
+      .step-btn { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); font-size: 1.15rem; font-weight: 700; }
+      .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+      .chip {
+        border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
+        padding: 6px 14px; min-height: 40px; font-size: .85rem;
+      }
+      .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+      .set-grid { display: grid; gap: 16px; }
+      @media (min-width: 640px) { .set-grid { grid-template-columns: 1fr 1fr; } }
+      .seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+      .seg button { flex: 1; border: none; background: var(--surface); padding: 8px 4px; min-height: 44px; font-size: .85rem; border-right: 1px solid var(--line); }
+      .seg button:last-child { border-right: none; }
+      .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+      .seg-label { font-size: .8rem; color: var(--ink-soft); margin-bottom: 6px; font-weight: 500; }
+      .mode-note { margin: 8px 0 12px; color: var(--ink-soft); font-size: .85rem; line-height: 1.7; }
+      .tempo-sub { color: var(--ink-soft); font-size: .8rem; margin-top: 6px; }
+      .tempo-val { font-size: 1.3rem; font-weight: 700; min-width: 4.6em; }
+      .tempo-val small { font-size: .75rem; color: var(--ink-soft); font-weight: 500; }
+      .pause-box { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+      .pause-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+      .pause-label { flex: 0 1 12em; font-size: .88rem; }
+      .pause-val { font-size: 1.1rem; font-weight: 700; min-width: 3.8em; }
+      .pause-val small { font-size: .75rem; color: var(--ink-soft); font-weight: 500; }
+      .finish {
+        display: none; margin-top: 14px; background: var(--surface); border: 1px solid var(--accent);
+        border-radius: var(--radius); padding: 18px 16px; text-align: center;
+      }
+      .finish.show { display: block; }
+      .finish .f-title { font-family: "Noto Serif JP", serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; }
+      .finish p { color: var(--ink-soft); font-size: .88rem; line-height: 1.8; margin: 0 0 12px; }
+      .fulltext { margin-top: 14px; }
+      .fulltext .ft-body {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 20px 18px; font-family: "Noto Serif JP", serif; line-height: 2; font-size: 1rem;
+        max-height: 60vh; overflow-y: auto;
+      }
+      .fulltext .ft-body p { margin: 0 0 1em; text-indent: 1em; cursor: pointer; border-radius: 6px; }
+      .fulltext .ft-body p:hover { background: var(--surface-2); }
+      .fulltext .ft-body p.current { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }
+      /* ---------- 全画面 ---------- */
+      .stage:fullscreen, .stage:-webkit-full-screen {
+        border-radius: 0; border: none; width: 100%; height: 100%; min-height: 100%;
+      }
+      .stage:fullscreen .flash { font-size: clamp(1.9rem, 8vw, 2.8rem); }
+      .stage.fs-small:fullscreen .flash, .stage.fs-small:-webkit-full-screen .flash { font-size: clamp(1.4rem, 6vw, 2rem); }
+      .stage.fs-large:fullscreen .flash, .stage.fs-large:-webkit-full-screen .flash { font-size: clamp(2.4rem, 10vw, 3.6rem); }
+      /* 疑似全画面：実Fullscreenが使えない環境（埋め込み側の許可がない共有ページや
+         iPhoneのSafariなど）でも、ステージを画面いっぱいに広げて読めるようにする */
+      .stage.pseudo-fs {
+        position: fixed; inset: 0; z-index: 9999; width: 100%; height: 100vh; height: 100dvh; min-height: 100vh; min-height: 100dvh;
+        border-radius: 0; border: none;
+        padding-top: max(30px, env(safe-area-inset-top));
+        padding-bottom: max(30px, env(safe-area-inset-bottom));
+        padding-left: max(20px, env(safe-area-inset-left));
+        padding-right: max(20px, env(safe-area-inset-right));
+      }
+      .stage.pseudo-fs .flash { font-size: clamp(1.9rem, 8vw, 2.8rem); }
+      .stage.fs-small.pseudo-fs .flash { font-size: clamp(1.4rem, 6vw, 2rem); }
+      .stage.fs-large.pseudo-fs .flash { font-size: clamp(2.4rem, 10vw, 3.6rem); }
+      body.pseudo-fs-lock { overflow: hidden; }
+      /* 全画面中に縦向きのままのときだけ出す、横向きへの案内。
+         iPhoneのSafariでは画面回転の強制ロックができないため、
+         横向きにしてもらう案内＋横向き時のレイアウト最適化で対応する。 */
+      .fs-rotate-hint {
+        display: none; position: absolute; left: 50%; transform: translateX(-50%); bottom: 38px;
+        background: var(--surface-2); color: var(--ink-soft); border: 1px solid var(--line);
+        border-radius: 999px; padding: 6px 14px; font-size: .78rem; font-weight: 700;
+        white-space: nowrap; pointer-events: none;
+      }
+      @media (orientation: portrait) and (max-width: 900px) {
+        .stage:fullscreen .fs-rotate-hint, .stage:-webkit-full-screen .fs-rotate-hint, .stage.pseudo-fs .fs-rotate-hint { display: block; }
+      }
+      /* 全画面＋横向き：高さ基準で文字を大きくし、前後フレーズの幅も広げて横長画面に合わせる */
+      @media (orientation: landscape) {
+        .stage:fullscreen .flash, .stage:-webkit-full-screen .flash, .stage.pseudo-fs .flash { font-size: clamp(1.9rem, 11vh, 3rem); }
+        .stage.fs-small:fullscreen .flash, .stage.fs-small:-webkit-full-screen .flash, .stage.fs-small.pseudo-fs .flash { font-size: clamp(1.35rem, 8vh, 2.1rem); }
+        .stage.fs-large:fullscreen .flash, .stage.fs-large:-webkit-full-screen .flash, .stage.fs-large.pseudo-fs .flash { font-size: clamp(2.3rem, 13.5vh, 3.7rem); }
+        .stage:fullscreen .ctx, .stage:-webkit-full-screen .ctx, .stage.pseudo-fs .ctx { max-width: 44em; }
+      }
+      .fs-exit {
+        display: none; position: absolute; top: 12px; left: 14px; z-index: 2;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 999px; padding: 6px 14px; font-size: .8rem; font-weight: 700; min-height: 40px;
+      }
+      .stage:fullscreen .fs-exit, .stage:-webkit-full-screen .fs-exit, .stage.pseudo-fs .fs-exit { display: inline-flex; align-items: center; }
+
+      /* ---------- 単語タップ（停止中のみ） ---------- */
+      .word { border-radius: 4px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      .stage .word { text-decoration: underline dotted; text-decoration-color: var(--word-line); text-underline-offset: 4px; }
+      .word:hover { background: var(--surface-2); text-decoration: underline dotted; text-underline-offset: 3px; }
+      .word.hit { background: var(--accent); color: var(--accent-ink); text-decoration: none; }
+      /* ---------- 範囲指定モード ---------- */
+      .range-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+      .range-note { color: var(--ink-soft); font-size: .8rem; line-height: 1.6; flex: 1 1 220px; }
+      .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+      .stage.range-mode { cursor: text; touch-action: none; }
+      .ft-body.range-mode { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+      .stage.range-mode { -webkit-touch-callout: none; }
+      .range-mode .word { background: var(--surface-2); }
+      .range-mode .word.hit { background: var(--accent); color: var(--accent-ink); }
+      .dict-card {
+        background: var(--surface); border: 1px solid var(--accent); border-radius: var(--radius);
+        padding: 14px 16px; margin-top: 14px;
+        animation: dict-in .22s ease-out;
+      }
+      @keyframes dict-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) { .dict-card { animation: none; } }
+      .dict-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      .dict-word { font-family: "Noto Serif JP", serif; font-size: 1.35rem; font-weight: 700; }
+      .dict-reading { color: var(--accent); font-size: 1rem; font-weight: 700; }
+      .dict-head .spacer { flex: 1; }
+      .dict-body { margin-top: 8px; font-size: .92rem; line-height: 1.8; color: var(--ink); }
+      .dict-body ol { margin: 4px 0 0; padding-left: 1.4em; }
+      .dict-body li { margin-bottom: 2px; }
+      .dict-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+      .dict-links a {
+        border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; min-height: 40px;
+        display: inline-flex; align-items: center; color: var(--accent); font-size: .85rem; font-weight: 700; text-decoration: none;
+      }
+      .dict-links a:hover { border-color: var(--accent); }
+      .dict-src { margin: 10px 0 0; color: var(--ink-faint); font-size: .75rem; line-height: 1.7; }
+
+      /* ---------- 本文検索 ---------- */
+      .search-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+      .search-row input[type="search"] {
+        border: 1px solid var(--line); border-radius: 10px; background: var(--bg);
+        padding: 8px 12px; min-height: 44px; flex: 1 1 200px; min-width: 0;
+      }
+      .search-results { margin-top: 6px; max-height: 320px; overflow-y: auto; }
+      .search-hit {
+        display: block; width: 100%; text-align: left; background: none; border: none;
+        border-bottom: 1px solid var(--line); padding: 10px 8px; font-size: .88rem; line-height: 1.7;
+        font-family: "Noto Serif JP", serif; color: var(--ink);
+      }
+      .search-hit:hover { background: var(--surface-2); }
+      .search-hit.current { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }
+      .search-hit mark { background: var(--accent); color: var(--accent-ink); border-radius: 3px; padding: 0 2px; }
+      /* ---------- スマホ（縦画面・ポートレート前提の最適化） ---------- */
+      @media (max-width: 640px) {
+        .wrap { padding: 14px 12px 44px; }
+        .lead h1 { font-size: 1.35rem; }
+        .reader-head { gap: 8px; margin-bottom: 8px; }
+        .reader-head .r-title { font-size: 1.12rem; }
+        .stage { min-height: 270px; padding: 26px 14px 36px; border-radius: 14px; }
+        .stage .ctx { font-size: .88rem; }
+        .panel { padding: 12px; }
+        .pos-line { font-size: .74rem; }
+        .controls { gap: 8px; }
+        .dict-word { font-size: 1.2rem; }
+        .fulltext .ft-body { padding: 16px 14px; }
+      }
+      .hidden { display: none !important; }
+      .err { color: var(--danger); font-size: .85rem; margin-top: 8px; }
+      .url-status { color: var(--ink-soft); font-size: .85rem; margin-top: 8px; line-height: 1.7; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ============ 作品一覧 ============ -->
+      <section id="view-library">
+        <div class="lead">
+          <h1>青空文庫 速読</h1>
+          <p>著作権の切れた青空文庫の作品を、1フレーズずつフラッシュ表示して読み進める速読リーダー。作品をタップすると読み始める画面に移ります。</p>
+        </div>
+        <div class="work-list" id="work-list"></div>
+
+        <div class="load-box">
+          <h2>自分のテキストを読み込む</h2>
+          <p>青空文庫でダウンロードしたテキストファイル（.txt、Shift_JIS / UTF-8 対応）やHTMLファイル、手元のテキストファイルを読み込んで速読できます。青空文庫形式のルビ《…》や注記［＃…］は自動で取り除きます。ファイルはこの端末の中だけで処理され、どこにも送信されません。</p>
+          <div class="load-row">
+            <label class="btn primary" for="file-input">ファイルを選ぶ</label>
+            <input type="file" id="file-input" accept=".txt,.html,.htm,text/plain,text/html" class="hidden" />
+            <button class="btn" id="paste-toggle" type="button">テキストを貼り付ける</button>
+          </div>
+          <div class="paste-area hidden" id="paste-area">
+            <input type="text" id="paste-title" placeholder="タイトル（任意）" />
+            <textarea id="paste-text" placeholder="ここに本文を貼り付け"></textarea>
+            <div class="load-row">
+              <button class="btn primary" id="paste-go" type="button">このテキストで読む</button>
+            </div>
+          </div>
+          <p class="err hidden" id="load-err"></p>
+        </div>
+
+        <p class="src-note">収録作品のテキストは<a href="https://www.aozora.gr.jp" target="_blank" rel="noopener">青空文庫</a>から取得した、著作権消滅済みのものです。各作品の出典ページへのリンクは読書画面に記載しています。</p>
+      </section>
+
+      <!-- ============ リーダー ============ -->
+      <section id="view-reader" class="hidden">
+        <div class="reader-head">
+          <span class="r-title" id="r-title"></span>
+          <span class="r-author" id="r-author"></span>
+          <span class="spacer"></span>
+          <button class="btn" id="btn-fullscreen" type="button">全画面で読む</button>
+          <button class="link-btn" id="btn-back" type="button">← 作品一覧へ</button>
+        </div>
+        <div class="stage fs-mid" id="stage" role="button" aria-label="タップで再生・停止" tabindex="0">
+          <span class="paused-badge hidden" id="paused-badge">一時停止中</span>
+          <button class="fs-exit" id="btn-fs-exit" type="button">全画面を終わる</button>
+          <div class="ctx prev" id="ctx-prev"></div>
+          <div class="flash" id="flash">タップで開始</div>
+          <div class="guide"></div>
+          <div class="ctx next" id="ctx-next"></div>
+          <div class="tap-hint">画面タップ / スペースキーで 再生・停止</div>
+          <div class="fs-rotate-hint" aria-hidden="true">横向きにすると読みやすくなります</div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress" id="progress" role="slider" aria-label="読書位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="track"></div>
+            <div class="fill" id="prog-fill"></div>
+            <div class="knob" id="prog-knob"></div>
+          </div>
+          <div class="pos-line">
+            <span id="pos-left">0 / 0 フレーズ</span>
+            <span id="pos-mid"></span>
+            <span id="pos-right">残り 約0分</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="ctl-btn" id="btn-para-prev" type="button" aria-label="前の段落へ">
+            <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg>
+          </button>
+          <button class="ctl-btn" id="btn-prev1" type="button" aria-label="前のフレーズへ（1フレーズ戻る）">
+            <svg viewBox="0 0 24 24"><path d="M17 5v14L8 12z"/></svg>
+          </button>
+          <button class="ctl-btn main" id="btn-play" type="button" aria-label="再生・停止">
+            <svg id="icon-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>
+            <svg id="icon-pause" class="hidden" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+          </button>
+          <button class="ctl-btn" id="btn-next1" type="button" aria-label="次のフレーズへ（1フレーズ進む）">
+            <svg viewBox="0 0 24 24"><path d="M7 5v14l9-7z"/></svg>
+          </button>
+          <button class="ctl-btn" id="btn-para-next" type="button" aria-label="次の段落へ">
+            <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg>
+          </button>
+        </div>
+
+        <p class="tempo-sub">停止中は、表示中のフレーズや「本文を普通に読む」の単語をタップ（マウスでは単語に重ねる）すると、その単語の読みと意味を表示します（再生中はタップ＝停止のままです）。</p>
+
+        <div class="range-row">
+          <button class="btn" id="btn-range-mode" type="button" aria-pressed="false">範囲を指定して調べる</button>
+          <span class="range-note" id="range-note">自動の単語分割で割れてしまう語は、このモードで自分で範囲をなぞって調べられます。</span>
+        </div>
+
+        <div class="dict-card hidden" id="dict-card">
+          <div class="dict-head">
+            <span class="dict-word" id="dict-word"></span>
+            <span class="dict-reading" id="dict-reading"></span>
+            <span class="spacer"></span>
+            <button class="link-btn" id="dict-close" type="button">閉じる</button>
+          </div>
+          <div class="dict-body" id="dict-body"></div>
+          <div class="dict-links" id="dict-links"></div>
+          <p class="dict-src" id="dict-src"></p>
+        </div>
+
+        <div class="panel">
+          <h3>テンポ</h3>
+          <div class="seg-label">切り替え方</div>
+          <div class="seg" id="seg-tempo-mode" role="group" aria-label="切り替え方">
+            <button type="button" data-mode="fixed" aria-pressed="true">一定テンポ</button>
+            <button type="button" data-mode="proportional" aria-pressed="false">文字数に合わせる</button>
+          </div>
+
+          <div id="tempo-fixed">
+            <p class="mode-note">長いフレーズも短いフレーズも、同じ間隔で切り替わります。速度は「文字数に合わせる」と同じ<strong>文字数／分</strong>で表示します。今のフレーズ長での平均文字数から切り替え間隔を換算するので、フレーズ長を変えても同じ字／分の体感になります。</p>
+            <div class="speed-row">
+              <button class="step-btn" id="tempo-down" type="button" aria-label="テンポを遅くする">−</button>
+              <input type="range" id="tempo-range" min="300" max="10000" step="50" value="1000" aria-label="テンポ（1分あたりの文字数）" />
+              <button class="step-btn" id="tempo-up" type="button" aria-label="テンポを速くする">＋</button>
+              <span class="tempo-val"><span id="tempo-val">1,000</span> <small>字/分</small></span>
+            </div>
+            <div class="tempo-sub" id="tempo-interval">一定間隔で切り替え</div>
+            <div class="chips" id="tempo-chips">
+              <button class="chip" type="button" data-fcpm="600">ゆっくり 600字/分</button>
+              <button class="chip" type="button" data-fcpm="1000">ふつう 1,000字/分</button>
+              <button class="chip" type="button" data-fcpm="1500">速い 1,500字/分</button>
+              <button class="chip" type="button" data-fcpm="2200">高速 2,200字/分</button>
+              <button class="chip" type="button" data-fcpm="3000">3,000字/分</button>
+              <button class="chip" type="button" data-fcpm="4000">4,000字/分</button>
+              <button class="chip" type="button" data-fcpm="6000">6,000字/分</button>
+              <button class="chip" type="button" data-fcpm="10000">最速 10,000字/分</button>
+            </div>
+          </div>
+
+          <div id="tempo-prop" class="hidden">
+            <p class="mode-note">文字数が多いフレーズほど長く、少ないフレーズほど短く表示されます（これまでの方式）。</p>
+            <div class="speed-row">
+              <button class="step-btn" id="speed-down" type="button" aria-label="遅くする">−</button>
+              <input type="range" id="speed-range" min="200" max="10000" step="50" value="800" aria-label="速度（1分あたりの文字数）" />
+              <button class="step-btn" id="speed-up" type="button" aria-label="速くする">＋</button>
+              <span class="speed-val"><span id="speed-val">800</span> <small>字/分</small></span>
+            </div>
+            <div class="chips" id="speed-chips">
+              <button class="chip" type="button" data-speed="400">ゆっくり 400</button>
+              <button class="chip" type="button" data-speed="800">ふつう 800</button>
+              <button class="chip" type="button" data-speed="1500">速い 1500</button>
+              <button class="chip" type="button" data-speed="2500">高速 2500</button>
+              <button class="chip" type="button" data-speed="4000">4000</button>
+              <button class="chip" type="button" data-speed="6000">6000</button>
+              <button class="chip" type="button" data-speed="10000">最速 10000</button>
+            </div>
+
+            <div class="pause-box">
+              <div class="seg-label">句読点での追加の停止時間</div>
+              <p class="mode-note">フレーズの末尾が句読点のとき、文字数で決まる表示時間に<strong>加えて</strong>長く止まる時間です（単位は秒）。この設定は「文字数に合わせる」方式だけに効きます。「一定テンポ」では常に同じ間隔で切り替わります。</p>
+              <div class="pause-row">
+                <span class="pause-label">読点「、」で終わる</span>
+                <button class="step-btn" id="pause-comma-down" type="button" aria-label="読点の停止時間を短くする">−</button>
+                <input type="range" id="pause-comma-range" min="0" max="1" step="0.05" value="0.15" aria-label="読点で終わるフレーズの追加の停止時間（秒）" />
+                <button class="step-btn" id="pause-comma-up" type="button" aria-label="読点の停止時間を長くする">＋</button>
+                <span class="pause-val">＋<span id="pause-comma-val">0.15</span> <small>秒</small></span>
+              </div>
+              <div class="pause-row">
+                <span class="pause-label">句点・疑問符「。？！」で終わる</span>
+                <button class="step-btn" id="pause-end-down" type="button" aria-label="句点・疑問符の停止時間を短くする">−</button>
+                <input type="range" id="pause-end-range" min="0" max="1" step="0.05" value="0.3" aria-label="句点・疑問符で終わるフレーズの追加の停止時間（秒）" />
+                <button class="step-btn" id="pause-end-up" type="button" aria-label="句点・疑問符の停止時間を長くする">＋</button>
+                <span class="pause-val">＋<span id="pause-end-val">0.30</span> <small>秒</small></span>
+              </div>
+              <div class="tempo-sub" id="pause-example"></div>
+              <div class="chips" id="pause-chips">
+                <button class="chip" type="button" data-pause="0,0">追加なし ＋0秒</button>
+                <button class="chip" type="button" data-pause="0.15,0.3">ふつう 、＋0.15秒／。＋0.30秒</button>
+                <button class="chip" type="button" data-pause="0.3,0.6">長め 、＋0.30秒／。＋0.60秒</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>表示の設定</h3>
+          <div class="set-grid">
+            <div>
+              <div class="seg-label">1回に表示する長さ</div>
+              <div class="seg" id="seg-chunk">
+                <button type="button" data-len="8">短い 〜8字</button>
+                <button type="button" data-len="14" aria-pressed="true">標準 〜14字</button>
+                <button type="button" data-len="22">長い 〜22字</button>
+              </div>
+            </div>
+            <div>
+              <div class="seg-label">文字の大きさ</div>
+              <div class="seg" id="seg-font">
+                <button type="button" data-fs="fs-small">小</button>
+                <button type="button" data-fs="fs-mid" aria-pressed="true">中</button>
+                <button type="button" data-fs="fs-large">大</button>
+              </div>
+            </div>
+            <div>
+              <div class="seg-label">前後のフレーズ</div>
+              <div class="seg" id="seg-context" role="group" aria-label="前後のフレーズ表示">
+                <button type="button" data-ctx="on" aria-pressed="true">表示する</button>
+                <button type="button" data-ctx="off" aria-pressed="false">表示しない</button>
+              </div>
+            </div>
+          </div>
+          <p class="mode-note" style="margin-bottom:0;">「表示する」では今のフレーズの前と次が薄く見えます。「表示しない」では今のフレーズだけが表示されます。</p>
+          <div class="load-row" style="margin-top:14px;">
+            <button class="btn" id="btn-fulltext" type="button">本文を普通に読む（ページ表示）</button>
+            <button class="btn" id="btn-restart" type="button">最初から読み直す</button>
+          </div>
+        </div>
+
+        <div class="panel" id="search-panel">
+          <h3>本文を検索</h3>
+          <div class="search-row">
+            <input type="search" id="search-input" placeholder="検索する語句（例：メロス）" autocomplete="off" />
+            <button class="btn primary" id="search-go" type="button">検索</button>
+            <button class="btn" id="search-prev" type="button">← 前のヒット</button>
+            <button class="btn" id="search-next" type="button">次のヒット →</button>
+          </div>
+          <p class="url-status hidden" id="search-status" role="status"></p>
+          <div class="search-results" id="search-results"></div>
+        </div>
+
+        <div class="finish" id="finish">
+          <div class="f-title">読み終わりました</div>
+          <p id="finish-stats"></p>
+          <div class="load-row" style="justify-content:center;">
+            <button class="btn primary" id="btn-again" type="button">もう一度読む</button>
+            <button class="btn" id="btn-finish-back" type="button">作品一覧へ</button>
+          </div>
+        </div>
+
+        <div class="fulltext hidden" id="fulltext">
+          <div class="seg-label">段落をタップすると、その段落から速読を始められます。</div>
+          <div class="ft-body" id="ft-body"></div>
+        </div>
+
+        <p class="src-note" id="r-source"></p>
+      </section>
+    </div>
+
+    <script>
+      var WORKS = [{"title": "走れメロス", "author": "太宰治", "url": "https://www.aozora.gr.jp/cards/000035/card1567.html", "text": "メロスは激怒した。必ず、かの邪智暴虐の王を除かなければならぬと決意した。メロスには政治がわからぬ。メロスは、村の牧人である。笛を吹き、羊と遊んで暮して来た。けれども邪悪に対しては、人一倍に敏感であった。きょう未明メロスは村を出発し、野を越え山越え、十里はなれた此のシラクスの市にやって来た。メロスには父も、母も無い。女房も無い。十六の、内気な妹と二人暮しだ。この妹は、村の或る律気な一牧人を、近々、花婿として迎える事になっていた。結婚式も間近かなのである。メロスは、それゆえ、花嫁の衣裳やら祝宴の御馳走やらを買いに、はるばる市にやって来たのだ。先ず、その品々を買い集め、それから都の大路をぶらぶら歩いた。メロスには竹馬の友があった。セリヌンティウスである。今は此のシラクスの市で、石工をしている。その友を、これから訪ねてみるつもりなのだ。久しく逢わなかったのだから、訪ねて行くのが楽しみである。歩いているうちにメロスは、まちの様子を怪しく思った。ひっそりしている。もう既に日も落ちて、まちの暗いのは当りまえだが、けれども、なんだか、夜のせいばかりでは無く、市全体が、やけに寂しい。のんきなメロスも、だんだん不安になって来た。路で逢った若い衆をつかまえて、何かあったのか、二年まえに此の市に来たときは、夜でも皆が歌をうたって、まちは賑やかであった筈だが、と質問した。若い衆は、首を振って答えなかった。しばらく歩いて老爺に逢い、こんどはもっと、語勢を強くして質問した。老爺は答えなかった。メロスは両手で老爺のからだをゆすぶって質問を重ねた。老爺は、あたりをはばかる低声で、わずか答えた。\n「王様は、人を殺します。」\n「なぜ殺すのだ。」\n「悪心を抱いている、というのですが、誰もそんな、悪心を持っては居りませぬ。」\n「たくさんの人を殺したのか。」\n「はい、はじめは王様の妹婿さまを。それから、御自身のお世嗣を。それから、妹さまを。それから、妹さまの御子さまを。それから、皇后さまを。それから、賢臣のアレキス様を。」\n「おどろいた。国王は乱心か。」\n「いいえ、乱心ではございませぬ。人を、信ずる事が出来ぬ、というのです。このごろは、臣下の心をも、お疑いになり、少しく派手な暮しをしている者には、人質ひとりずつ差し出すことを命じて居ります。御命令を拒めば十字架にかけられて、殺されます。きょうは、六人殺されました。」\n聞いて、メロスは激怒した。「呆れた王だ。生かして置けぬ。」\nメロスは、単純な男であった。買い物を、背負ったままで、のそのそ王城にはいって行った。たちまち彼は、巡邏の警吏に捕縛された。調べられて、メロスの懐中からは短剣が出て来たので、騒ぎが大きくなってしまった。メロスは、王の前に引き出された。\n「この短刀で何をするつもりであったか。言え！」暴君ディオニスは静かに、けれども威厳を以て問いつめた。その王の顔は蒼白で、眉間の皺は、刻み込まれたように深かった。\n「市を暴君の手から救うのだ。」とメロスは悪びれずに答えた。\n「おまえがか？」王は、憫笑した。「仕方の無いやつじゃ。おまえには、わしの孤独がわからぬ。」\n「言うな！」とメロスは、いきり立って反駁した。「人の心を疑うのは、最も恥ずべき悪徳だ。王は、民の忠誠をさえ疑って居られる。」\n「疑うのが、正当の心構えなのだと、わしに教えてくれたのは、おまえたちだ。人の心は、あてにならない。人間は、もともと私慾のかたまりさ。信じては、ならぬ。」暴君は落着いて呟き、ほっと溜息をついた。「わしだって、平和を望んでいるのだが。」\n「なんの為の平和だ。自分の地位を守る為か。」こんどはメロスが嘲笑した。「罪の無い人を殺して、何が平和だ。」\n「だまれ、下賤の者。」王は、さっと顔を挙げて報いた。「口では、どんな清らかな事でも言える。わしには、人の腹綿の奥底が見え透いてならぬ。おまえだって、いまに、磔になってから、泣いて詫びたって聞かぬぞ。」\n「ああ、王は悧巧だ。自惚れているがよい。私は、ちゃんと死ぬる覚悟で居るのに。命乞いなど決してしない。ただ、――」と言いかけて、メロスは足もとに視線を落し瞬時ためらい、「ただ、私に情をかけたいつもりなら、処刑までに三日間の日限を与えて下さい。たった一人の妹に、亭主を持たせてやりたいのです。三日のうちに、私は村で結婚式を挙げさせ、必ず、ここへ帰って来ます。」\n「ばかな。」と暴君は、嗄れた声で低く笑った。「とんでもない嘘を言うわい。逃がした小鳥が帰って来るというのか。」\n「そうです。帰って来るのです。」メロスは必死で言い張った。「私は約束を守ります。私を、三日間だけ許して下さい。妹が、私の帰りを待っているのだ。そんなに私を信じられないならば、よろしい、この市にセリヌンティウスという石工がいます。私の無二の友人だ。あれを、人質としてここに置いて行こう。私が逃げてしまって、三日目の日暮まで、ここに帰って来なかったら、あの友人を絞め殺して下さい。たのむ、そうして下さい。」\nそれを聞いて王は、残虐な気持で、そっと北叟笑んだ。生意気なことを言うわい。どうせ帰って来ないにきまっている。この嘘つきに騙された振りして、放してやるのも面白い。そうして身代りの男を、三日目に殺してやるのも気味がいい。人は、これだから信じられぬと、わしは悲しい顔して、その身代りの男を磔刑に処してやるのだ。世の中の、正直者とかいう奴輩にうんと見せつけてやりたいものさ。\n「願いを、聞いた。その身代りを呼ぶがよい。三日目には日没までに帰って来い。おくれたら、その身代りを、きっと殺すぞ。ちょっとおくれて来るがいい。おまえの罪は、永遠にゆるしてやろうぞ。」\n「なに、何をおっしゃる。」\n「はは。いのちが大事だったら、おくれて来い。おまえの心は、わかっているぞ。」\nメロスは口惜しく、地団駄踏んだ。ものも言いたくなくなった。\n竹馬の友、セリヌンティウスは、深夜、王城に召された。暴君ディオニスの面前で、佳き友と佳き友は、二年ぶりで相逢うた。メロスは、友に一切の事情を語った。セリヌンティウスは無言で首肯き、メロスをひしと抱きしめた。友と友の間は、それでよかった。セリヌンティウスは、縄打たれた。メロスは、すぐに出発した。初夏、満天の星である。\nメロスはその夜、一睡もせず十里の路を急ぎに急いで、村へ到着したのは、翌る日の午前、陽は既に高く昇って、村人たちは野に出て仕事をはじめていた。メロスの十六の妹も、きょうは兄の代りに羊群の番をしていた。よろめいて歩いて来る兄の、疲労困憊の姿を見つけて驚いた。そうして、うるさく兄に質問を浴びせた。\n「なんでも無い。」メロスは無理に笑おうと努めた。「市に用事を残して来た。またすぐ市に行かなければならぬ。あす、おまえの結婚式を挙げる。早いほうがよかろう。」\n妹は頬をあからめた。\n「うれしいか。綺麗な衣裳も買って来た。さあ、これから行って、村の人たちに知らせて来い。結婚式は、あすだと。」\nメロスは、また、よろよろと歩き出し、家へ帰って神々の祭壇を飾り、祝宴の席を調え、間もなく床に倒れ伏し、呼吸もせぬくらいの深い眠りに落ちてしまった。\n眼が覚めたのは夜だった。メロスは起きてすぐ、花婿の家を訪れた。そうして、少し事情があるから、結婚式を明日にしてくれ、と頼んだ。婿の牧人は驚き、それはいけない、こちらには未だ何の仕度も出来ていない、葡萄の季節まで待ってくれ、と答えた。メロスは、待つことは出来ぬ、どうか明日にしてくれ給え、と更に押してたのんだ。婿の牧人も頑強であった。なかなか承諾してくれない。夜明けまで議論をつづけて、やっと、どうにか婿をなだめ、すかして、説き伏せた。結婚式は、真昼に行われた。新郎新婦の、神々への宣誓が済んだころ、黒雲が空を覆い、ぽつりぽつり雨が降り出し、やがて車軸を流すような大雨となった。祝宴に列席していた村人たちは、何か不吉なものを感じたが、それでも、めいめい気持を引きたて、狭い家の中で、むんむん蒸し暑いのも怺え、陽気に歌をうたい、手を拍った。メロスも、満面に喜色を湛え、しばらくは、王とのあの約束をさえ忘れていた。祝宴は、夜に入っていよいよ乱れ華やかになり、人々は、外の豪雨を全く気にしなくなった。メロスは、一生このままここにいたい、と思った。この佳い人たちと生涯暮して行きたいと願ったが、いまは、自分のからだで、自分のものでは無い。ままならぬ事である。メロスは、わが身に鞭打ち、ついに出発を決意した。あすの日没までには、まだ十分の時が在る。ちょっと一眠りして、それからすぐに出発しよう、と考えた。その頃には、雨も小降りになっていよう。少しでも永くこの家に愚図愚図とどまっていたかった。メロスほどの男にも、やはり未練の情というものは在る。今宵呆然、歓喜に酔っているらしい花嫁に近寄り、\n「おめでとう。私は疲れてしまったから、ちょっとご免こうむって眠りたい。眼が覚めたら、すぐに市に出かける。大切な用事があるのだ。私がいなくても、もうおまえには優しい亭主があるのだから、決して寂しい事は無い。おまえの兄の、一ばんきらいなものは、人を疑う事と、それから、嘘をつく事だ。おまえも、それは、知っているね。亭主との間に、どんな秘密でも作ってはならぬ。おまえに言いたいのは、それだけだ。おまえの兄は、たぶん偉い男なのだから、おまえもその誇りを持っていろ。」\n花嫁は、夢見心地で首肯いた。メロスは、それから花婿の肩をたたいて、\n「仕度の無いのはお互さまさ。私の家にも、宝といっては、妹と羊だけだ。他には、何も無い。全部あげよう。もう一つ、メロスの弟になったことを誇ってくれ。」\n花婿は揉み手して、てれていた。メロスは笑って村人たちにも会釈して、宴席から立ち去り、羊小屋にもぐり込んで、死んだように深く眠った。\n眼が覚めたのは翌る日の薄明の頃である。メロスは跳ね起き、南無三、寝過したか、いや、まだまだ大丈夫、これからすぐに出発すれば、約束の刻限までには十分間に合う。きょうは是非とも、あの王に、人の信実の存するところを見せてやろう。そうして笑って磔の台に上ってやる。メロスは、悠々と身仕度をはじめた。雨も、いくぶん小降りになっている様子である。身仕度は出来た。さて、メロスは、ぶるんと両腕を大きく振って、雨中、矢の如く走り出た。\n私は、今宵、殺される。殺される為に走るのだ。身代りの友を救う為に走るのだ。王の奸佞邪智を打ち破る為に走るのだ。走らなければならぬ。そうして、私は殺される。若い時から名誉を守れ。さらば、ふるさと。若いメロスは、つらかった。幾度か、立ちどまりそうになった。えい、えいと大声挙げて自身を叱りながら走った。村を出て、野を横切り、森をくぐり抜け、隣村に着いた頃には、雨も止み、日は高く昇って、そろそろ暑くなって来た。メロスは額の汗をこぶしで払い、ここまで来れば大丈夫、もはや故郷への未練は無い。妹たちは、きっと佳い夫婦になるだろう。私には、いま、なんの気がかりも無い筈だ。まっすぐに王城に行き着けば、それでよいのだ。そんなに急ぐ必要も無い。ゆっくり歩こう、と持ちまえの呑気さを取り返し、好きな小歌をいい声で歌い出した。ぶらぶら歩いて二里行き三里行き、そろそろ全里程の半ばに到達した頃、降って湧いた災難、メロスの足は、はたと、とまった。見よ、前方の川を。きのうの豪雨で山の水源地は氾濫し、濁流滔々と下流に集り、猛勢一挙に橋を破壊し、どうどうと響きをあげる激流が、木葉微塵に橋桁を跳ね飛ばしていた。彼は茫然と、立ちすくんだ。あちこちと眺めまわし、また、声を限りに呼びたててみたが、繋舟は残らず浪に浚われて影なく、渡守りの姿も見えない。流れはいよいよ、ふくれ上り、海のようになっている。メロスは川岸にうずくまり、男泣きに泣きながらゼウスに手を挙げて哀願した。「ああ、鎮めたまえ、荒れ狂う流れを！　時は刻々に過ぎて行きます。太陽も既に真昼時です。あれが沈んでしまわぬうちに、王城に行き着くことが出来なかったら、あの佳い友達が、私のために死ぬのです。」\n濁流は、メロスの叫びをせせら笑う如く、ますます激しく躍り狂う。浪は浪を呑み、捲き、煽り立て、そうして時は、刻一刻と消えて行く。今はメロスも覚悟した。泳ぎ切るより他に無い。ああ、神々も照覧あれ！　濁流にも負けぬ愛と誠の偉大な力を、いまこそ発揮して見せる。メロスは、ざんぶと流れに飛び込み、百匹の大蛇のようにのた打ち荒れ狂う浪を相手に、必死の闘争を開始した。満身の力を腕にこめて、押し寄せ渦巻き引きずる流れを、なんのこれしきと掻きわけ掻きわけ、めくらめっぽう獅子奮迅の人の子の姿には、神も哀れと思ったか、ついに憐愍を垂れてくれた。押し流されつつも、見事、対岸の樹木の幹に、すがりつく事が出来たのである。ありがたい。メロスは馬のように大きな胴震いを一つして、すぐにまた先きを急いだ。一刻といえども、むだには出来ない。陽は既に西に傾きかけている。ぜいぜい荒い呼吸をしながら峠をのぼり、のぼり切って、ほっとした時、突然、目の前に一隊の山賊が躍り出た。\n「待て。」\n「何をするのだ。私は陽の沈まぬうちに王城へ行かなければならぬ。放せ。」\n「どっこい放さぬ。持ちもの全部を置いて行け。」\n「私にはいのちの他には何も無い。その、たった一つの命も、これから王にくれてやるのだ。」\n「その、いのちが欲しいのだ。」\n「さては、王の命令で、ここで私を待ち伏せしていたのだな。」\n山賊たちは、ものも言わず一斉に棍棒を振り挙げた。メロスはひょいと、からだを折り曲げ、飛鳥の如く身近かの一人に襲いかかり、その棍棒を奪い取って、\n「気の毒だが正義のためだ！」と猛然一撃、たちまち、三人を殴り倒し、残る者のひるむ隙に、さっさと走って峠を下った。一気に峠を駈け降りたが、流石に疲労し、折から午後の灼熱の太陽がまともに、かっと照って来て、メロスは幾度となく眩暈を感じ、これではならぬ、と気を取り直しては、よろよろ二、三歩あるいて、ついに、がくりと膝を折った。立ち上る事が出来ぬのだ。天を仰いで、くやし泣きに泣き出した。ああ、あ、濁流を泳ぎ切り、山賊を三人も撃ち倒し韋駄天、ここまで突破して来たメロスよ。真の勇者、メロスよ。今、ここで、疲れ切って動けなくなるとは情無い。愛する友は、おまえを信じたばかりに、やがて殺されなければならぬ。おまえは、稀代の不信の人間、まさしく王の思う壺だぞ、と自分を叱ってみるのだが、全身萎えて、もはや芋虫ほどにも前進かなわぬ。路傍の草原にごろりと寝ころがった。身体疲労すれば、精神も共にやられる。もう、どうでもいいという、勇者に不似合いな不貞腐れた根性が、心の隅に巣喰った。私は、これほど努力したのだ。約束を破る心は、みじんも無かった。神も照覧、私は精一ぱいに努めて来たのだ。動けなくなるまで走って来たのだ。私は不信の徒では無い。ああ、できる事なら私の胸を截ち割って、真紅の心臓をお目に掛けたい。愛と信実の血液だけで動いているこの心臓を見せてやりたい。けれども私は、この大事な時に、精も根も尽きたのだ。私は、よくよく不幸な男だ。私は、きっと笑われる。私の一家も笑われる。私は友を欺いた。中途で倒れるのは、はじめから何もしないのと同じ事だ。ああ、もう、どうでもいい。これが、私の定った運命なのかも知れない。セリヌンティウスよ、ゆるしてくれ。君は、いつでも私を信じた。私も君を、欺かなかった。私たちは、本当に佳い友と友であったのだ。いちどだって、暗い疑惑の雲を、お互い胸に宿したことは無かった。いまだって、君は私を無心に待っているだろう。ああ、待っているだろう。ありがとう、セリヌンティウス。よくも私を信じてくれた。それを思えば、たまらない。友と友の間の信実は、この世で一ばん誇るべき宝なのだからな。セリヌンティウス、私は走ったのだ。君を欺くつもりは、みじんも無かった。信じてくれ！　私は急ぎに急いでここまで来たのだ。濁流を突破した。山賊の囲みからも、するりと抜けて一気に峠を駈け降りて来たのだ。私だから、出来たのだよ。ああ、この上、私に望み給うな。放って置いてくれ。どうでも、いいのだ。私は負けたのだ。だらしが無い。笑ってくれ。王は私に、ちょっとおくれて来い、と耳打ちした。おくれたら、身代りを殺して、私を助けてくれると約束した。私は王の卑劣を憎んだ。けれども、今になってみると、私は王の言うままになっている。私は、おくれて行くだろう。王は、ひとり合点して私を笑い、そうして事も無く私を放免するだろう。そうなったら、私は、死ぬよりつらい。私は、永遠に裏切者だ。地上で最も、不名誉の人種だ。セリヌンティウスよ、私も死ぬぞ。君と一緒に死なせてくれ。君だけは私を信じてくれるにちがい無い。いや、それも私の、ひとりよがりか？　ああ、もういっそ、悪徳者として生き伸びてやろうか。村には私の家が在る。羊も居る。妹夫婦は、まさか私を村から追い出すような事はしないだろう。正義だの、信実だの、愛だの、考えてみれば、くだらない。人を殺して自分が生きる。それが人間世界の定法ではなかったか。ああ、何もかも、ばかばかしい。私は、醜い裏切り者だ。どうとも、勝手にするがよい。やんぬる哉。――四肢を投げ出して、うとうと、まどろんでしまった。\nふと耳に、潺々、水の流れる音が聞えた。そっと頭をもたげ、息を呑んで耳をすました。すぐ足もとで、水が流れているらしい。よろよろ起き上って、見ると、岩の裂目から滾々と、何か小さく囁きながら清水が湧き出ているのである。その泉に吸い込まれるようにメロスは身をかがめた。水を両手で掬って、一くち飲んだ。ほうと長い溜息が出て、夢から覚めたような気がした。歩ける。行こう。肉体の疲労恢復と共に、わずかながら希望が生れた。義務遂行の希望である。わが身を殺して、名誉を守る希望である。斜陽は赤い光を、樹々の葉に投じ、葉も枝も燃えるばかりに輝いている。日没までには、まだ間がある。私を、待っている人があるのだ。少しも疑わず、静かに期待してくれている人があるのだ。私は、信じられている。私の命なぞは、問題ではない。死んでお詫び、などと気のいい事は言って居られぬ。私は、信頼に報いなければならぬ。いまはただその一事だ。走れ！　メロス。\n私は信頼されている。私は信頼されている。先刻の、あの悪魔の囁きは、あれは夢だ。悪い夢だ。忘れてしまえ。五臓が疲れているときは、ふいとあんな悪い夢を見るものだ。メロス、おまえの恥ではない。やはり、おまえは真の勇者だ。再び立って走れるようになったではないか。ありがたい！　私は、正義の士として死ぬ事が出来るぞ。ああ、陽が沈む。ずんずん沈む。待ってくれ、ゼウスよ。私は生れた時から正直な男であった。正直な男のままにして死なせて下さい。\n路行く人を押しのけ、跳ねとばし、メロスは黒い風のように走った。野原で酒宴の、その宴席のまっただ中を駈け抜け、酒宴の人たちを仰天させ、犬を蹴とばし、小川を飛び越え、少しずつ沈んでゆく太陽の、十倍も早く走った。一団の旅人と颯っとすれちがった瞬間、不吉な会話を小耳にはさんだ。「いまごろは、あの男も、磔にかかっているよ。」ああ、その男、その男のために私は、いまこんなに走っているのだ。その男を死なせてはならない。急げ、メロス。おくれてはならぬ。愛と誠の力を、いまこそ知らせてやるがよい。風態なんかは、どうでもいい。メロスは、いまは、ほとんど全裸体であった。呼吸も出来ず、二度、三度、口から血が噴き出た。見える。はるか向うに小さく、シラクスの市の塔楼が見える。塔楼は、夕陽を受けてきらきら光っている。\n「ああ、メロス様。」うめくような声が、風と共に聞えた。\n「誰だ。」メロスは走りながら尋ねた。\n「フィロストラトスでございます。貴方のお友達セリヌンティウス様の弟子でございます。」その若い石工も、メロスの後について走りながら叫んだ。「もう、駄目でございます。むだでございます。走るのは、やめて下さい。もう、あの方をお助けになることは出来ません。」\n「いや、まだ陽は沈まぬ。」\n「ちょうど今、あの方が死刑になるところです。ああ、あなたは遅かった。おうらみ申します。ほんの少し、もうちょっとでも、早かったなら！」\n「いや、まだ陽は沈まぬ。」メロスは胸の張り裂ける思いで、赤く大きい夕陽ばかりを見つめていた。走るより他は無い。\n「やめて下さい。走るのは、やめて下さい。いまはご自分のお命が大事です。あの方は、あなたを信じて居りました。刑場に引き出されても、平気でいました。王様が、さんざんあの方をからかっても、メロスは来ます、とだけ答え、強い信念を持ちつづけている様子でございました。」\n「それだから、走るのだ。信じられているから走るのだ。間に合う、間に合わぬは問題でないのだ。人の命も問題でないのだ。私は、なんだか、もっと恐ろしく大きいものの為に走っているのだ。ついて来い！　フィロストラトス。」\n「ああ、あなたは気が狂ったか。それでは、うんと走るがいい。ひょっとしたら、間に合わぬものでもない。走るがいい。」\n言うにや及ぶ。まだ陽は沈まぬ。最後の死力を尽して、メロスは走った。メロスの頭は、からっぽだ。何一つ考えていない。ただ、わけのわからぬ大きな力にひきずられて走った。陽は、ゆらゆら地平線に没し、まさに最後の一片の残光も、消えようとした時、メロスは疾風の如く刑場に突入した。間に合った。\n「待て。その人を殺してはならぬ。メロスが帰って来た。約束のとおり、いま、帰って来た。」と大声で刑場の群衆にむかって叫んだつもりであったが、喉がつぶれて嗄れた声が幽かに出たばかり、群衆は、ひとりとして彼の到着に気がつかない。すでに磔の柱が高々と立てられ、縄を打たれたセリヌンティウスは、徐々に釣り上げられてゆく。メロスはそれを目撃して最後の勇、先刻、濁流を泳いだように群衆を掻きわけ、掻きわけ、\n「私だ、刑吏！　殺されるのは、私だ。メロスだ。彼を人質にした私は、ここにいる！」と、かすれた声で精一ぱいに叫びながら、ついに磔台に昇り、釣り上げられてゆく友の両足に、齧りついた。群衆は、どよめいた。あっぱれ。ゆるせ、と口々にわめいた。セリヌンティウスの縄は、ほどかれたのである。\n「セリヌンティウス。」メロスは眼に涙を浮べて言った。「私を殴れ。ちから一ぱいに頬を殴れ。私は、途中で一度、悪い夢を見た。君が若し私を殴ってくれなかったら、私は君と抱擁する資格さえ無いのだ。殴れ。」\nセリヌンティウスは、すべてを察した様子で首肯き、刑場一ぱいに鳴り響くほど音高くメロスの右頬を殴った。殴ってから優しく微笑み、\n「メロス、私を殴れ。同じくらい音高く私の頬を殴れ。私はこの三日の間、たった一度だけ、ちらと君を疑った。生れて、はじめて君を疑った。君が私を殴ってくれなければ、私は君と抱擁できない。」\nメロスは腕に唸りをつけてセリヌンティウスの頬を殴った。\n「ありがとう、友よ。」二人同時に言い、ひしと抱き合い、それから嬉し泣きにおいおい声を放って泣いた。\n群衆の中からも、歔欷の声が聞えた。暴君ディオニスは、群衆の背後から二人の様を、まじまじと見つめていたが、やがて静かに二人に近づき、顔をあからめて、こう言った。\n「おまえらの望みは叶ったぞ。おまえらは、わしの心に勝ったのだ。信実とは、決して空虚な妄想ではなかった。どうか、わしをも仲間に入れてくれまいか。どうか、わしの願いを聞き入れて、おまえらの仲間の一人にしてほしい。」\nどっと群衆の間に、歓声が起った。\n「万歳、王様万歳。」\nひとりの少女が、緋のマントをメロスに捧げた。メロスは、まごついた。佳き友は、気をきかせて教えてやった。\n「メロス、君は、まっぱだかじゃないか。早くそのマントを着るがいい。この可愛い娘さんは、メロスの裸体を、皆に見られるのが、たまらなく口惜しいのだ。」\n勇者は、ひどく赤面した。\n（古伝説と、シルレルの詩から。）"}, {"title": "羅生門", "author": "芥川龍之介", "url": "https://www.aozora.gr.jp/cards/000879/card127.html", "text": "ある日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。\n広い門の下には、この男のほかに誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、蟋蟀が一匹とまっている。羅生門が、朱雀大路にある以上は、この男のほかにも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男のほかには誰もいない。\n何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云う災がつづいて起った。そこで洛中のさびれ方は一通りではない。旧記によると、仏像や仏具を打砕いて、その丹がついたり、金銀の箔がついたりした木を、路ばたにつみ重ねて、薪の料に売っていたと云う事である。洛中がその始末であるから、羅生門の修理などは、元より誰も捨てて顧る者がなかった。するとその荒れ果てたのをよい事にして、狐狸が棲む。盗人が棲む。とうとうしまいには、引取り手のない死人を、この門へ持って来て、棄てて行くと云う習慣さえ出来た。そこで、日の目が見えなくなると、誰でも気味を悪るがって、この門の近所へは足ぶみをしない事になってしまったのである。\nその代りまた鴉がどこからか、たくさん集って来た。昼間見ると、その鴉が何羽となく輪を描いて、高い鴟尾のまわりを啼きながら、飛びまわっている。ことに門の上の空が、夕焼けであかくなる時には、それが胡麻をまいたようにはっきり見えた。鴉は、勿論、門の上にある死人の肉を、啄みに来るのである。――もっとも今日は、刻限が遅いせいか、一羽も見えない。ただ、所々、崩れかかった、そうしてその崩れ目に長い草のはえた石段の上に、鴉の糞が、点々と白くこびりついているのが見える。下人は七段ある石段の一番上の段に、洗いざらした紺の襖の尻を据えて、右の頬に出来た、大きな面皰を気にしながら、ぼんやり、雨のふるのを眺めていた。\n作者はさっき、「下人が雨やみを待っていた」と書いた。しかし、下人は雨がやんでも、格別どうしようと云う当てはない。ふだんなら、勿論、主人の家へ帰る可き筈である。所がその主人からは、四五日前に暇を出された。前にも書いたように、当時京都の町は一通りならず衰微していた。今この下人が、永年、使われていた主人から、暇を出されたのも、実はこの衰微の小さな余波にほかならない。だから「下人が雨やみを待っていた」と云うよりも「雨にふりこめられた下人が、行き所がなくて、途方にくれていた」と云う方が、適当である。その上、今日の空模様も少からず、この平安朝の下人の Sentimentalisme に影響した。申の刻下りからふり出した雨は、いまだに上るけしきがない。そこで、下人は、何をおいても差当り明日の暮しをどうにかしようとして――云わばどうにもならない事を、どうにかしようとして、とりとめもない考えをたどりながら、さっきから朱雀大路にふる雨の音を、聞くともなく聞いていたのである。\n雨は、羅生門をつつんで、遠くから、ざあっと云う音をあつめて来る。夕闇は次第に空を低くして、見上げると、門の屋根が、斜につき出した甍の先に、重たくうす暗い雲を支えている。\nどうにもならない事を、どうにかするためには、手段を選んでいる遑はない。選んでいれば、築土の下か、道ばたの土の上で、饑死をするばかりである。そうして、この門の上へ持って来て、犬のように棄てられてしまうばかりである。選ばないとすれば――下人の考えは、何度も同じ道を低徊した揚句に、やっとこの局所へ逢着した。しかしこの「すれば」は、いつまでたっても、結局「すれば」であった。下人は、手段を選ばないという事を肯定しながらも、この「すれば」のかたをつけるために、当然、その後に来る可き「盗人になるよりほかに仕方がない」と云う事を、積極的に肯定するだけの、勇気が出ずにいたのである。\n下人は、大きな嚔をして、それから、大儀そうに立上った。夕冷えのする京都は、もう火桶が欲しいほどの寒さである。風は門の柱と柱との間を、夕闇と共に遠慮なく、吹きぬける。丹塗の柱にとまっていた蟋蟀も、もうどこかへ行ってしまった。\n下人は、頸をちぢめながら、山吹の汗袗に重ねた、紺の襖の肩を高くして門のまわりを見まわした。雨風の患のない、人目にかかる惧のない、一晩楽にねられそうな所があれば、そこでともかくも、夜を明かそうと思ったからである。すると、幸い門の上の楼へ上る、幅の広い、これも丹を塗った梯子が眼についた。上なら、人がいたにしても、どうせ死人ばかりである。下人はそこで、腰にさげた聖柄の太刀が鞘走らないように気をつけながら、藁草履をはいた足を、その梯子の一番下の段へふみかけた。\nそれから、何分かの後である。羅生門の楼の上へ出る、幅の広い梯子の中段に、一人の男が、猫のように身をちぢめて、息を殺しながら、上の容子を窺っていた。楼の上からさす火の光が、かすかに、その男の右の頬をぬらしている。短い鬚の中に、赤く膿を持った面皰のある頬である。下人は、始めから、この上にいる者は、死人ばかりだと高を括っていた。それが、梯子を二三段上って見ると、上では誰か火をとぼして、しかもその火をそこここと動かしているらしい。これは、その濁った、黄いろい光が、隅々に蜘蛛の巣をかけた天井裏に、揺れながら映ったので、すぐにそれと知れたのである。この雨の夜に、この羅生門の上で、火をともしているからは、どうせただの者ではない。\n下人は、守宮のように足音をぬすんで、やっと急な梯子を、一番上の段まで這うようにして上りつめた。そうして体を出来るだけ、平にしながら、頸を出来るだけ、前へ出して、恐る恐る、楼の内を覗いて見た。\n見ると、楼の内には、噂に聞いた通り、幾つかの死骸が、無造作に棄ててあるが、火の光の及ぶ範囲が、思ったより狭いので、数は幾つともわからない。ただ、おぼろげながら、知れるのは、その中に裸の死骸と、着物を着た死骸とがあるという事である。勿論、中には女も男もまじっているらしい。そうして、その死骸は皆、それが、かつて、生きていた人間だと云う事実さえ疑われるほど、土を捏ねて造った人形のように、口を開いたり手を延ばしたりして、ごろごろ床の上にころがっていた。しかも、肩とか胸とかの高くなっている部分に、ぼんやりした火の光をうけて、低くなっている部分の影を一層暗くしながら、永久に唖の如く黙っていた。\n下人は、それらの死骸の腐爛した臭気に思わず、鼻を掩った。しかし、その手は、次の瞬間には、もう鼻を掩う事を忘れていた。ある強い感情が、ほとんどことごとくこの男の嗅覚を奪ってしまったからだ。\n下人の眼は、その時、はじめてその死骸の中に蹲っている人間を見た。檜皮色の着物を着た、背の低い、痩せた、白髪頭の、猿のような老婆である。その老婆は、右の手に火をともした松の木片を持って、その死骸の一つの顔を覗きこむように眺めていた。髪の毛の長い所を見ると、多分女の死骸であろう。\n下人は、六分の恐怖と四分の好奇心とに動かされて、暫時は呼吸をするのさえ忘れていた。旧記の記者の語を借りれば、「頭身の毛も太る」ように感じたのである。すると老婆は、松の木片を、床板の間に挿して、それから、今まで眺めていた死骸の首に両手をかけると、丁度、猿の親が猿の子の虱をとるように、その長い髪の毛を一本ずつ抜きはじめた。髪は手に従って抜けるらしい。\nその髪の毛が、一本ずつ抜けるのに従って、下人の心からは、恐怖が少しずつ消えて行った。そうして、それと同時に、この老婆に対するはげしい憎悪が、少しずつ動いて来た。――いや、この老婆に対すると云っては、語弊があるかも知れない。むしろ、あらゆる悪に対する反感が、一分毎に強さを増して来たのである。この時、誰かがこの下人に、さっき門の下でこの男が考えていた、饑死をするか盗人になるかと云う問題を、改めて持出したら、恐らく下人は、何の未練もなく、饑死を選んだ事であろう。それほど、この男の悪を憎む心は、老婆の床に挿した松の木片のように、勢いよく燃え上り出していたのである。\n下人には、勿論、何故老婆が死人の髪の毛を抜くかわからなかった。従って、合理的には、それを善悪のいずれに片づけてよいか知らなかった。しかし下人にとっては、この雨の夜に、この羅生門の上で、死人の髪の毛を抜くと云う事が、それだけで既に許すべからざる悪であった。勿論、下人は、さっきまで自分が、盗人になる気でいた事なぞは、とうに忘れていたのである。\nそこで、下人は、両足に力を入れて、いきなり、梯子から上へ飛び上った。そうして聖柄の太刀に手をかけながら、大股に老婆の前へ歩みよった。老婆が驚いたのは云うまでもない。\n老婆は、一目下人を見ると、まるで弩にでも弾かれたように、飛び上った。\n「おのれ、どこへ行く。」\n下人は、老婆が死骸につまずきながら、慌てふためいて逃げようとする行手を塞いで、こう罵った。老婆は、それでも下人をつきのけて行こうとする。下人はまた、それを行かすまいとして、押しもどす。二人は死骸の中で、しばらく、無言のまま、つかみ合った。しかし勝敗は、はじめからわかっている。下人はとうとう、老婆の腕をつかんで、無理にそこへじ倒した。丁度、鶏の脚のような、骨と皮ばかりの腕である。\n「何をしていた。云え。云わぬと、これだぞよ。」\n下人は、老婆をつき放すと、いきなり、太刀の鞘を払って、白い鋼の色をその眼の前へつきつけた。けれども、老婆は黙っている。両手をわなわなふるわせて、肩で息を切りながら、眼を、眼球がの外へ出そうになるほど、見開いて、唖のように執拗く黙っている。これを見ると、下人は始めて明白にこの老婆の生死が、全然、自分の意志に支配されていると云う事を意識した。そうしてこの意識は、今までけわしく燃えていた憎悪の心を、いつの間にか冷ましてしまった。後に残ったのは、ただ、ある仕事をして、それが円満に成就した時の、安らかな得意と満足とがあるばかりである。そこで、下人は、老婆を見下しながら、少し声を柔らげてこう云った。\n「己は検非違使の庁の役人などではない。今し方この門の下を通りかかった旅の者だ。だからお前に縄をかけて、どうしようと云うような事はない。ただ、今時分この門の上で、何をして居たのだか、それを己に話しさえすればいいのだ。」\nすると、老婆は、見開いていた眼を、一層大きくして、じっとその下人の顔を見守った。の赤くなった、肉食鳥のような、鋭い眼で見たのである。それから、皺で、ほとんど、鼻と一つになった唇を、何か物でも噛んでいるように動かした。細い喉で、尖った喉仏の動いているのが見える。その時、その喉から、鴉の啼くような声が、喘ぎ喘ぎ、下人の耳へ伝わって来た。\n「この髪を抜いてな、この髪を抜いてな、鬘にしようと思うたのじゃ。」\n下人は、老婆の答が存外、平凡なのに失望した。そうして失望すると同時に、また前の憎悪が、冷やかな侮蔑と一しょに、心の中へはいって来た。すると、その気色が、先方へも通じたのであろう。老婆は、片手に、まだ死骸の頭から奪った長い抜け毛を持ったなり、蟇のつぶやくような声で、口ごもりながら、こんな事を云った。\n「成程な、死人の髪の毛を抜くと云う事は、何ぼう悪い事かも知れぬ。じゃが、ここにいる死人どもは、皆、そのくらいな事を、されてもいい人間ばかりだぞよ。現在、わしが今、髪を抜いた女などはな、蛇を四寸ばかりずつに切って干したのを、干魚だと云うて、太刀帯の陣へ売りに往んだわ。疫病にかかって死ななんだら、今でも売りに往んでいた事であろ。それもよ、この女の売る干魚は、味がよいと云うて、太刀帯どもが、欠かさず菜料に買っていたそうな。わしは、この女のした事が悪いとは思うていぬ。せねば、饑死をするのじゃて、仕方がなくした事であろ。されば、今また、わしのしていた事も悪い事とは思わぬぞよ。これとてもやはりせねば、饑死をするじゃて、仕方がなくする事じゃわいの。じゃて、その仕方がない事を、よく知っていたこの女は、大方わしのする事も大目に見てくれるであろ。」\n老婆は、大体こんな意味の事を云った。\n下人は、太刀を鞘におさめて、その太刀の柄を左の手でおさえながら、冷然として、この話を聞いていた。勿論、右の手では、赤く頬に膿を持った大きな面皰を気にしながら、聞いているのである。しかし、これを聞いている中に、下人の心には、ある勇気が生まれて来た。それは、さっき門の下で、この男には欠けていた勇気である。そうして、またさっきこの門の上へ上って、この老婆を捕えた時の勇気とは、全然、反対な方向に動こうとする勇気である。下人は、饑死をするか盗人になるかに、迷わなかったばかりではない。その時のこの男の心もちから云えば、饑死などと云う事は、ほとんど、考える事さえ出来ないほど、意識の外に追い出されていた。\n「きっと、そうか。」\n老婆の話が完ると、下人は嘲るような声で念を押した。そうして、一足前へ出ると、不意に右の手を面皰から離して、老婆の襟上をつかみながら、噛みつくようにこう云った。\n「では、己が引剥をしようと恨むまいな。己もそうしなければ、饑死をする体なのだ。」\n下人は、すばやく、老婆の着物を剥ぎとった。それから、足にしがみつこうとする老婆を、手荒く死骸の上へ蹴倒した。梯子の口までは、僅に五歩を数えるばかりである。下人は、剥ぎとった檜皮色の着物をわきにかかえて、またたく間に急な梯子を夜の底へかけ下りた。\nしばらく、死んだように倒れていた老婆が、死骸の中から、その裸の体を起したのは、それから間もなくの事である。老婆はつぶやくような、うめくような声を立てながら、まだ燃えている火の光をたよりに、梯子の口まで、這って行った。そうして、そこから、短い白髪を倒にして、門の下を覗きこんだ。外には、ただ、黒洞々たる夜があるばかりである。\n下人の行方は、誰も知らない。\n（大正四年九月）"}, {"title": "蜘蛛の糸", "author": "芥川龍之介", "url": "https://www.aozora.gr.jp/cards/000879/card92.html", "text": "一\nある日の事でございます。御釈迦様は極楽の蓮池のふちを、独りでぶらぶら御歩きになっていらっしゃいました。池の中に咲いている蓮の花は、みんな玉のようにまっ白で、そのまん中にある金色の蕊からは、何とも云えない好い匂が、絶間なくあたりへ溢れて居ります。極楽は丁度朝なのでございましょう。\nやがて御釈迦様はその池のふちに御佇みになって、水の面を蔽っている蓮の葉の間から、ふと下の容子を御覧になりました。この極楽の蓮池の下は、丁度地獄の底に当って居りますから、水晶のような水を透き徹して、三途の河や針の山の景色が、丁度覗き眼鏡を見るように、はっきりと見えるのでございます。\nするとその地獄の底に、陀多と云う男が一人、ほかの罪人と一しょに蠢いている姿が、御眼に止まりました。この陀多と云う男は、人を殺したり家に火をつけたり、いろいろ悪事を働いた大泥坊でございますが、それでもたった一つ、善い事を致した覚えがございます。と申しますのは、ある時この男が深い林の中を通りますと、小さな蜘蛛が一匹、路ばたを這って行くのが見えました。そこで陀多は早速足を挙げて、踏み殺そうと致しましたが、「いや、いや、これも小さいながら、命のあるものに違いない。その命を無暗にとると云う事は、いくら何でも可哀そうだ。」と、こう急に思い返して、とうとうその蜘蛛を殺さずに助けてやったからでございます。\n御釈迦様は地獄の容子を御覧になりながら、この陀多には蜘蛛を助けた事があるのを御思い出しになりました。そうしてそれだけの善い事をした報には、出来るなら、この男を地獄から救い出してやろうと御考えになりました。幸い、側を見ますと、翡翠のような色をした蓮の葉の上に、極楽の蜘蛛が一匹、美しい銀色の糸をかけて居ります。御釈迦様はその蜘蛛の糸をそっと御手に御取りになって、玉のような白蓮の間から、遥か下にある地獄の底へ、まっすぐにそれを御下しなさいました。\n二\nこちらは地獄の底の血の池で、ほかの罪人と一しょに、浮いたり沈んだりしていた陀多でございます。何しろどちらを見ても、まっ暗で、たまにそのくら暗からぼんやり浮き上っているものがあると思いますと、それは恐しい針の山の針が光るのでございますから、その心細さと云ったらございません。その上あたりは墓の中のようにしんと静まり返って、たまに聞えるものと云っては、ただ罪人がつく微な嘆息ばかりでございます。これはここへ落ちて来るほどの人間は、もうさまざまな地獄の責苦に疲れはてて、泣声を出す力さえなくなっているのでございましょう。ですからさすが大泥坊の陀多も、やはり血の池の血に咽びながら、まるで死にかかった蛙のように、ただもがいてばかり居りました。\nところがある時の事でございます。何気なく陀多が頭を挙げて、血の池の空を眺めますと、そのひっそりとした暗の中を、遠い遠い天上から、銀色の蜘蛛の糸が、まるで人目にかかるのを恐れるように、一すじ細く光りながら、するすると自分の上へ垂れて参るのではございませんか。陀多はこれを見ると、思わず手を拍って喜びました。この糸に縋りついて、どこまでものぼって行けば、きっと地獄からぬけ出せるのに相違ございません。いや、うまく行くと、極楽へはいる事さえも出来ましょう。そうすれば、もう針の山へ追い上げられる事もなくなれば、血の池に沈められる事もある筈はございません。\nこう思いましたから陀多は、早速その蜘蛛の糸を両手でしっかりとつかみながら、一生懸命に上へ上へとたぐりのぼり始めました。元より大泥坊の事でございますから、こう云う事には昔から、慣れ切っているのでございます。\nしかし地獄と極楽との間は、何万里となくございますから、いくら焦って見た所で、容易に上へは出られません。ややしばらくのぼる中に、とうとう陀多もくたびれて、もう一たぐりも上の方へはのぼれなくなってしまいました。そこで仕方がございませんから、まず一休み休むつもりで、糸の中途にぶら下りながら、遥かに目の下を見下しました。\nすると、一生懸命にのぼった甲斐があって、さっきまで自分がいた血の池は、今ではもう暗の底にいつの間にかかくれて居ります。それからあのぼんやり光っている恐しい針の山も、足の下になってしまいました。この分でのぼって行けば、地獄からぬけ出すのも、存外わけがないかも知れません。陀多は両手を蜘蛛の糸にからみながら、ここへ来てから何年にも出した事のない声で、「しめた。しめた。」と笑いました。ところがふと気がつきますと、蜘蛛の糸の下の方には、数限もない罪人たちが、自分ののぼった後をつけて、まるで蟻の行列のように、やはり上へ上へ一心によじのぼって来るではございませんか。陀多はこれを見ると、驚いたのと恐しいのとで、しばらくはただ、莫迦のように大きな口を開いたまま、眼ばかり動かして居りました。自分一人でさえ断れそうな、この細い蜘蛛の糸が、どうしてあれだけの人数の重みに堪える事が出来ましょう。もし万一途中で断れたと致しましたら、折角ここへまでのぼって来たこの肝腎な自分までも、元の地獄へ逆落しに落ちてしまわなければなりません。そんな事があったら、大変でございます。が、そう云う中にも、罪人たちは何百となく何千となく、まっ暗な血の池の底から、うようよと這い上って、細く光っている蜘蛛の糸を、一列になりながら、せっせとのぼって参ります。今の中にどうかしなければ、糸はまん中から二つに断れて、落ちてしまうのに違いありません。\nそこで陀多は大きな声を出して、「こら、罪人ども。この蜘蛛の糸は己のものだぞ。お前たちは一体誰に尋いて、のぼって来た。下りろ。下りろ。」と喚きました。\nその途端でございます。今まで何ともなかった蜘蛛の糸が、急に陀多のぶら下っている所から、ぷつりと音を立てて断れました。ですから陀多もたまりません。あっと云う間もなく風を切って、独楽のようにくるくるまわりながら、見る見る中に暗の底へ、まっさかさまに落ちてしまいました。\n後にはただ極楽の蜘蛛の糸が、きらきらと細く光りながら、月も星もない空の中途に、短く垂れているばかりでございます。\n三\n御釈迦様は極楽の蓮池のふちに立って、この一部始終をじっと見ていらっしゃいましたが、やがて陀多が血の池の底へ石のように沈んでしまいますと、悲しそうな御顔をなさりながら、またぶらぶら御歩きになり始めました。自分ばかり地獄からぬけ出そうとする、陀多の無慈悲な心が、そうしてその心相当な罰をうけて、元の地獄へ落ちてしまったのが、御釈迦様の御目から見ると、浅間しく思召されたのでございましょう。\nしかし極楽の蓮池の蓮は、少しもそんな事には頓着致しません。その玉のような白い花は、御釈迦様の御足のまわりに、ゆらゆら萼を動かして、そのまん中にある金色の蕊からは、何とも云えない好い匂が、絶間なくあたりへ溢れて居ります。極楽ももう午に近くなったのでございましょう。\n（大正七年四月十六日）"}, {"title": "注文の多い料理店", "author": "宮沢賢治", "url": "https://www.aozora.gr.jp/cards/000081/card1927.html", "text": "二人の若い紳士が、すつかりイギリスの兵隊のかたちをして、ぴかぴかする鉄砲をかついで、白熊のやうな犬を二疋つれて、だいぶ山奥の、木の葉のかさかさしたとこを、こんなことを云ひながら、あるいてをりました。\n「ぜんたい、こゝらの山は怪しからんね。鳥も獣も一疋も居やがらん。なんでも構はないから、早くタンタアーンと、やつて見たいもんだなあ。」\n「鹿の黄いろな横つ腹なんぞに、二三発お見舞まうしたら、ずゐぶん痛快だらうねえ。くるくるまはつて、それからどたつと倒れるだらうねえ。」\nそれはだいぶの山奥でした。案内してきた専門の鉄砲打ちも、ちよつとまごついて、どこかへ行つてしまつたくらゐの山奥でした。\nそれに、あんまり山が物凄いので、その白熊のやうな犬が、二疋いつしよにめまひを起して、しばらく吠つて、それから泡を吐いて死んでしまひました。\n「じつにぼくは、二千四百円の損害だ」と一人の紳士が、その犬の眼ぶたを、ちよつとかへしてみて言ひました。\n「ぼくは二千八百円の損害だ。」と、もひとりが、くやしさうに、あたまをまげて言ひました。\nはじめの紳士は、すこし顔いろを悪くして、じつと、もひとりの紳士の、顔つきを見ながら云ひました。\n「ぼくはもう戻らうとおもふ。」\n「さあ、ぼくもちやうど寒くはなつたし腹は空いてきたし戻らうとおもふ。」\n「そいぢや、これで切りあげやう。なあに戻りに、昨日の宿屋で、山鳥を拾円も買つて帰ればいゝ。」\n「兎もでてゐたねえ。さうすれば結局おんなじこつた。では帰らうぢやないか」\nところがどうも困つたことは、どつちへ行けば戻れるのか、いつかう見当がつかなくなつてゐました。\n風がどうと吹いてきて、草はざわざわ、木の葉はかさかさ、木はごとんごとんと鳴りました。\n「どうも腹が空いた。さつきから横つ腹が痛くてたまらないんだ。」\n「ぼくもさうだ。もうあんまりあるきたくないな。」\n「あるきたくないよ。あゝ困つたなあ、何かたべたいなあ。」\n「喰べたいもんだなあ」\n二人の紳士は、ざわざわ鳴るすゝきの中で、こんなことを云ひました。\nその時ふとうしろを見ますと、立派な一軒の西洋造りの家がありました。\nそして玄関には\nRESTAURANT\n西洋料理店\nWILDCAT HOUSE\n山猫軒\nといふ札がでてゐました。\n「君、ちやうどいゝ。こゝはこれでなかなか開けてるんだ。入らうぢやないか」\n「おや、こんなとこにをかしいね。しかしとにかく何か食事ができるんだらう」\n「もちろんできるさ。看板にさう書いてあるぢやないか」\n「はいらうぢやないか。ぼくはもう何か喰べたくて倒れさうなんだ。」\n二人は玄関に立ちました。玄関は白い瀬戸の煉瓦で組んで、実に立派なもんです。\nそして硝子の開き戸がたつて、そこに金文字でかう書いてありました。\n「どなたもどうかお入りください。決してご遠慮はありません」\n二人はそこで、ひどくよろこんで言ひました。\n「こいつはどうだ、やつぱり世の中はうまくできてるねえ、けふ一日なんぎしたけれど、こんどはこんないゝこともある。このうちは料理店だけれどもたゞでご馳走するんだぜ。」\n「どうもさうらしい。決してご遠慮はありませんといふのはその意味だ。」\n二人は戸を押して、なかへ入りました。そこはすぐ廊下になつてゐました。その硝子戸の裏側には、金文字でかうなつてゐました。\n「ことに肥つたお方や若いお方は、大歓迎いたします」\n二人は大歓迎といふので、もう大よろこびです。\n「君、ぼくらは大歓迎にあたつてゐるのだ。」\n「ぼくらは両方兼ねてるから」\nずんずん廊下を進んで行きますと、こんどは水いろのペンキ塗りの扉がありました。\n「どうも変な家だ。どうしてこんなにたくさん戸があるのだらう。」\n「これはロシア式だ。寒いとこや山の中はみんなかうさ。」\nそして二人はその扉をあけようとしますと、上に黄いろな字でかう書いてありました。\n「当軒は注文の多い料理店ですからどうかそこはご承知ください」\n「なかなかはやつてるんだ。こんな山の中で。」\n「それあさうだ。見たまへ、東京の大きな料理屋だつて大通りにはすくないだらう」\n二人は云ひながら、その扉をあけました。するとその裏側に、\n「注文はずゐぶん多いでせうがどうか一々こらえて下さい。」\n「これはぜんたいどういふんだ。」ひとりの紳士は顔をしかめました。\n「うん、これはきつと注文があまり多くて支度が手間取るけれどもごめん下さいと斯ういふことだ。」\n「さうだらう。早くどこか室の中にはひりたいもんだな。」\n「そしてテーブルに座りたいもんだな。」\nところがどうもうるさいことは、また扉が一つありました。そしてそのわきに鏡がかゝつて、その下には長い柄のついたブラシが置いてあつたのです。\n扉には赤い字で、\n「お客さまがた、こゝで髪をきちんとして、それからはきもの\nの泥を落してください。」\nと書いてありました。\n「これはどうも尤もだ。僕もさつき玄関で、山のなかだとおもつて見くびつたんだよ」\n「作法の厳しい家だ。きつとよほど偉い人たちが、たびたび来るんだ。」\nそこで二人は、きれいに髪をけづつて、靴の泥を落しました。\nそしたら、どうです。ブラシを板の上に置くや否や、そいつがぼうつとかすんで無くなつて、風がどうつと室の中に入つてきました。\n二人はびつくりして、互によりそつて、扉をがたんと開けて、次の室へ入つて行きました。早く何か暖いものでもたべて、元気をつけて置かないと、もう途方もないことになつてしまふと、二人とも思つたのでした。\n扉の内側に、また変なことが書いてありました。\n「鉄砲と弾丸をこゝへ置いてください。」\n見るとすぐ横に黒い台がありました。\n「なるほど、鉄砲を持つてものを食ふといふ法はない。」\n「いや、よほど偉いひとが始終来てゐるんだ。」\n二人は鉄砲をはづし、帯皮を解いて、それを台の上に置きました。\nまた黒い扉がありました。\n「どうか帽子と外套と靴をおとり下さい。」\n「どうだ、とるか。」\n「仕方ない、とらう。たしかによつぽどえらいひとなんだ。奥に来てゐるのは」\n二人は帽子とオーバコートを釘にかけ、靴をぬいでぺたぺたあるいて扉の中にはひりました。\n扉の裏側には、\n「ネクタイピン、カフスボタン、眼鏡、財布、その他金物類、\nことに尖つたものは、みんなこゝに置いてください」\nと書いてありました。扉のすぐ横には黒塗りの立派な金庫も、ちやんと口を開けて置いてありました。鍵まで添へてあつたのです。\n「はゝあ、何かの料理に電気をつかふと見えるね。金気のものはあぶない。ことに尖つたものはあぶないと斯う云ふんだらう。」\n「さうだらう。して見ると勘定は帰りにこゝで払ふのだらうか。」\n「どうもさうらしい。」\n「さうだ。きつと。」\n二人はめがねをはづしたり、カフスボタンをとつたり、みんな金庫の中に入れて、ぱちんと錠をかけました。\nすこし行きますとまた扉があつて、その前に硝子の壺が一つありました。扉には斯う書いてありました。\n「壺のなかのクリームを顔や手足にすつかり塗つてください。」\nみるとたしかに壺のなかのものは牛乳のクリームでした。\n「クリームをぬれといふのはどういふんだ。」\n「これはね、外がひじやうに寒いだらう。室のなかがあんまり暖いとひびがきれるから、その予防なんだ。どうも奥には、よほどえらいひとがきてゐる。こんなとこで、案外ぼくらは、貴族とちかづきになるかも知れないよ。」\n二人は壺のクリームを、顔に塗つて手に塗つてそれから靴下をぬいで足に塗りました。それでもまだ残つてゐましたから、それは二人ともめいめいこつそり顔へ塗るふりをしながら喰べました。\nそれから大急ぎで扉をあけますと、その裏側には、\n「クリームをよく塗りましたか、耳にもよく塗りましたか、」\nと書いてあつて、ちひさなクリームの壺がこゝにも置いてありました。\n「さうさう、ぼくは耳には塗らなかつた。あぶなく耳にひゞを切らすとこだつた。こゝの主人はじつに用意周到だね。」\n「あゝ、細かいとこまでよく気がつくよ。ところでぼくは早く何か喰べたいんだが、どうも斯うどこまでも廊下ぢや仕方ないね。」\nするとすぐその前に次の戸がありました。\n「料理はもうすぐできます。\n十五分とお待たせはいたしません。\nすぐたべられます。\n早くあなたの頭に瓶の中の香水をよく振りかけてください。」\nそして戸の前には金ピカの香水の瓶が置いてありました。\n二人はその香水を、頭へぱちやぱちや振りかけました。\nところがその香水は、どうも酢のやうな匂がするのでした。\n「この香水はへんに酢くさい。どうしたんだらう。」\n「まちがへたんだ。下女が風邪でも引いてまちがへて入れたんだ。」\n二人は扉をあけて中にはひりました。\n扉の裏側には、大きな字で斯う書いてありました。\n「いろいろ注文が多くてうるさかつたでせう。お気の毒でした。\nもうこれだけです。どうかからだ中に、壺の中の塩をたくさ\nんよくもみ込んでください。」\nなるほど立派な青い瀬戸の塩壺は置いてありましたが、こんどといふこんどは二人ともぎよつとしてお互にクリームをたくさん塗つた顔を見合せました。\n「どうもをかしいぜ。」\n「ぼくもをかしいとおもふ。」\n「沢山の注文といふのは、向ふがこつちへ注文してるんだよ。」\n「だからさ、西洋料理店といふのは、ぼくの考へるところでは、西洋料理を、来た人にたべさせるのではなくて、来た人を西洋料理にして、食べてやる家とかういふことなんだ。これは、その、つ、つ、つ、つまり、ぼ、ぼ、ぼくらが……。」がたがたがたがた、ふるへだしてもうものが言へませんでした。\n「その、ぼ、ぼくらが、……うわあ。」がたがたがたがたふるへだして、もうものが言へませんでした。\n「遁げ……。」がたがたしながら一人の紳士はうしろの戸を押さうとしましたが、どうです、戸はもう一分も動きませんでした。\n奥の方にはまだ一枚扉があつて、大きなかぎ穴が二つつき、銀いろのホークとナイフの形が切りだしてあつて、\n「いや、わざわざご苦労です。\n大へん結構にできました。\nさあさあおなかにおはひりください。」\nと書いてありました。おまけにかぎ穴からはきよろきよろ二つの青い眼玉がこつちをのぞいてゐます。\n「うわあ。」がたがたがたがた。\n「うわあ。」がたがたがたがた。\nふたりは泣き出しました。\nすると戸の中では、こそこそこんなことを云つてゐます。\n「だめだよ。もう気がついたよ。塩をもみこまないやうだよ。」\n「あたりまへさ。親分の書きやうがまづいんだ。あすこへ、いろいろ注文が多くてうるさかつたでせう、お気の毒でしたなんて、間抜けたことを書いたもんだ。」\n「どつちでもいゝよ。どうせぼくらには、骨も分けて呉れやしないんだ。」\n「それはさうだ。けれどももしこゝへあいつらがはひつて来なかつたら、それはぼくらの責任だぜ。」\n「呼ばうか、呼ばう。おい、お客さん方、早くいらつしやい。いらつしやい。いらつしやい。お皿も洗つてありますし、菜つ葉ももうよく塩でもんで置きました。あとはあなたがたと、菜つ葉をうまくとりあはせて、まつ白なお皿にのせる丈けです。はやくいらつしやい。」\n「へい、いらつしやい、いらつしやい。それともサラドはお嫌ひですか。そんならこれから火を起してフライにしてあげませうか。とにかくはやくいらつしやい。」\n二人はあんまり心を痛めたために、顔がまるでくしやくしやの紙屑のやうになり、お互にその顔を見合せ、ぶるぶるふるへ、声もなく泣きました。\n中ではふつふつとわらつてまた叫んでゐます。\n「いらつしやい、いらつしやい。そんなに泣いては折角のクリームが流れるぢやありませんか。へい、たゞいま。ぢきもつてまゐります。さあ、早くいらつしやい。」\n「早くいらつしやい。親方がもうナフキンをかけて、ナイフをもつて、舌なめずりして、お客さま方を待つてゐられます。」\n二人は泣いて泣いて泣いて泣いて泣きました。\nそのときうしろからいきなり、\n「わん、わん、ぐわあ。」といふ声がして、あの白熊のやうな犬が二疋、扉をつきやぶつて室の中に飛び込んできました。鍵穴の眼玉はたちまちなくなり、犬どもはううとうなつてしばらく室の中をくるくる廻つてゐましたが、また一声\n「わん。」と高く吠えて、いきなり次の扉に飛びつきました。戸はがたりとひらき、犬どもは吸ひ込まれるやうに飛んで行きました。\nその扉の向ふのまつくらやみのなかで、\n「にやあお、くわあ、ごろごろ。」といふ声がして、それからがさがさ鳴りました。\n室はけむりのやうに消え、二人は寒さにぶるぶるふるへて、草の中に立つてゐました。\n見ると、上着や靴や財布やネクタイピンは、あつちの枝にぶらさがつたり、こつちの根もとにちらばつたりしてゐます。風がどうと吹いてきて、草はざわざわ、木の葉はかさかさ、木はごとんごとんと鳴りました。\n犬がふうとうなつて戻つてきました。\nそしてうしろからは、\n「旦那あ、旦那あ、」と叫ぶものがあります。\n二人は俄かに元気がついて\n「おゝい、おゝい、こゝだぞ、早く来い。」と叫びました。\n簔帽子をかぶつた専門の猟師が、草をざわざわ分けてやつてきました。\nそこで二人はやつと安心しました。\nそして猟師のもつてきた団子をたべ、途中で十円だけ山鳥を買つて東京に帰りました。\nしかし、さつき一ぺん紙くづのやうになつた二人の顔だけは、東京に帰つても、お湯にはひつても、もうもとのとほりになほりませんでした。"}];
+
+      // ---------- 状態 ----------
+      var state = {
+        work: null,        // {title, author, text, url}
+        chunks: [],        // {t, para, start} start=累計文字数
+        totalChars: 0,
+        idx: 0,
+        playing: false,
+        timer: null,
+        speed: 800,        // 字/分（文字数に合わせる方式用）
+        tempoMode: 'fixed', // 'fixed'=一定テンポ / 'proportional'=文字数に合わせる
+        fixedCpm: 1000,    // 字/分（一定テンポ用）表示・操作は字/分に統一。間隔は平均フレーズ長から換算する。旧デフォルト80回/分≒800字/分より少し速くした
+        pauseCommaSec: 0.15, // 秒（文字数に合わせる方式用）読点「、」で終わるフレーズへの追加停止。旧仕様は追加停止なし（0秒）
+        pauseEndSec: 0.3,    // 秒（文字数に合わせる方式用）句点・疑問符「。？！」で終わるフレーズへの追加停止。旧仕様は追加停止なし（0秒）
+        showContext: true, // 前後のフレーズを薄く表示するか
+        maxLen: 14,
+        startedAt: null,   // 再生開始時刻
+        elapsedBefore: 0,  // 過去の再生時間の累計(ms)
+        charsAtStart: 0
+      };
+
+      var $ = function (id) { return document.getElementById(id); };
+
+      // ---------- テキスト → フレーズ分割 ----------
+      // 方針：
+      // ・「、」「。」だけ、「ん。」だけのような短い断片を単独で出さない。
+      //   1回の表示上限を少し超えても、前のフレーズに詰め込んで寄せる。
+      // ・節どうしも上限まで詰め込んでから次へ送る（短いフレーズで切れ切れにしない）。
+      // ・『…』はなるべく途中で割らない。割る場合も『だけ／』だけの断片を作らず、
+      //   閉じ括弧が次のフレーズの先頭に来ないようにする。
+      var OPEN_BRACKETS = '『「（【〈《';
+      var CLOSE_OR_PUNCT = '、。！？!?…』」）】〉》';
+
+      function isOrphanPiece(s) {
+        var t = s.replace(/\s/g, '');
+        if (t.length <= 2) return true;
+        // 句読点・括弧だけの断片
+        if (/^[、。！？!?…・：；『』「」()（）【】〈〉《》]+$/.test(t)) return true;
+        // 1字＋句読点（例：「ん。」）の断片
+        if (/^.[、。！？!?…]$/.test(t)) return true;
+        return false;
+      }
+
+      // 長い文字列を maxLen 付近で切る位置を決める（『』の内側ではなるべく切らない）
+      function chooseCut(s, maxLen) {
+        var cut = maxLen;
+        // 直前5字以内に助詞・読点などの自然な切れ目があればそこを使う
+        var start = Math.max(1, cut - 5);
+        var m = s.slice(start, cut).match(/.*[はがをにのではてへとや、。！？]/);
+        if (m) cut = start + m[0].length;
+        // 次のフレーズが閉じ括弧・句読点で始まらないよう、続く分は今のフレーズに詰める
+        while (cut < s.length && CLOSE_OR_PUNCT.indexOf(s.charAt(cut)) >= 0) cut++;
+        // 今のフレーズが開き括弧で終わらないよう、開き括弧は次のフレーズへ回す
+        while (cut > 1 && OPEN_BRACKETS.indexOf(s.charAt(cut - 1)) >= 0) cut--;
+        // 『…』の内側で切れてしまう場合の調整
+        var before = s.slice(0, cut);
+        var openCount = (before.match(/『/g) || []).length;
+        var closeCount = (before.match(/』/g) || []).length;
+        if (openCount > closeCount) {
+          var closeIdx = s.indexOf('』', cut);
+          var openIdx = before.lastIndexOf('『');
+          if (closeIdx >= 0 && closeIdx - cut <= 6) {
+            // 閉じ括弧がすぐ先にあるなら、そこまで詰めて引用を閉じてから切る
+            cut = closeIdx + 1;
+            while (cut < s.length && CLOSE_OR_PUNCT.indexOf(s.charAt(cut)) >= 0) cut++;
+          } else if (openIdx > 0 && cut - openIdx <= 6) {
+            // 開いたばかりの引用なら、引用ごと次のフレーズへ回す
+            cut = openIdx;
+          }
+          // それ以外（長い引用）ではそのまま切る。切れ目は上の調整で
+          // 『だけ／』だけの断片にならない位置にしてある
+        }
+        return Math.max(1, cut);
+      }
+
+      function splitLong(s, maxLen, pieces) {
+        var rest = s;
+        while (rest.length > maxLen) {
+          // 残りが上限＋3字以内なら、短い尻尾を単独にせず丸ごと詰め込む
+          if (rest.length - maxLen <= 3) break;
+          var cut = chooseCut(rest, maxLen);
+          pieces.push(rest.slice(0, cut));
+          rest = rest.slice(cut);
+        }
+        if (rest) pieces.push(rest);
+      }
+
+      function splitPhrases(para, maxLen) {
+        var tokens = para.match(/[^、。！？!?…]+(?:[、。！？!?…]+)?/g) || [para];
+        // まず細かいピースに分ける（長い節は chooseCut で分割）
+        var pieces = [];
+        tokens.forEach(function (tk) { splitLong(tk, maxLen, pieces); });
+
+        // ピースを上限まで詰め込む。短いピースや閉じ括弧始まりは上限を超えても詰める
+        var chunks = [];
+        var curChunk = '';
+        pieces.forEach(function (pc) {
+          if (!curChunk) { curChunk = pc; return; }
+          var packAnyway =
+            isOrphanPiece(pc) ||
+            isOrphanPiece(curChunk) ||
+            CLOSE_OR_PUNCT.indexOf(pc.charAt(0)) >= 0 ||
+            OPEN_BRACKETS.indexOf(curChunk.charAt(curChunk.length - 1)) >= 0;
+          if (curChunk.length + pc.length <= maxLen || packAnyway) {
+            curChunk += pc;
+          } else {
+            chunks.push(curChunk);
+            curChunk = pc;
+          }
+        });
+        if (curChunk) chunks.push(curChunk);
+
+        // 最後の仕上げ：それでも短い断片が残ったら前へ寄せる
+        var out = [];
+        chunks.forEach(function (c) {
+          if (out.length && isOrphanPiece(c)) out[out.length - 1] += c;
+          else out.push(c);
+        });
+        // 先頭が閉じ括弧・句読点で始まるフレーズは、その部分を前のフレーズへ移す
+        for (var i = 1; i < out.length; i++) {
+          var lead = 0;
+          while (lead < out[i].length && CLOSE_OR_PUNCT.indexOf(out[i].charAt(lead)) >= 0) lead++;
+          if (lead > 0 && lead < out[i].length) {
+            out[i - 1] += out[i].slice(0, lead);
+            out[i] = out[i].slice(lead);
+          }
+        }
+        return out.filter(function (c) { return c.length > 0; });
+      }
+
+      function buildChunks(text, maxLen) {
+        var paras = text.split(/\n+/).map(function (p) { return p.trim(); }).filter(Boolean);
+        var chunks = [], pos = 0;
+        paras.forEach(function (p, pi) {
+          splitPhrases(p, maxLen).forEach(function (t) {
+            chunks.push({ t: t, para: pi, start: pos });
+            pos += t.length;
+          });
+        });
+        return { chunks: chunks, total: pos, paras: paras };
+      }
+
+      // ---------- 作品一覧 ----------
+      function fmtTime(chars, cpm) {
+        var min = chars / cpm;
+        if (min < 1) return '約1分';
+        return '約' + Math.round(min) + '分';
+      }
+      function renderLibrary() {
+        var list = $('work-list');
+        list.innerHTML = '';
+        WORKS.forEach(function (w) {
+          var chars = w.text.replace(/\s/g, '').length;
+          var card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'work-card';
+          var excerpt = w.text.split('\n').filter(function (l) { return l.length > 10; }).join('').slice(0, 90);
+          card.innerHTML =
+            '<span class="wc-title"></span>' +
+            '<span class="wc-author"></span>' +
+            '<span class="wc-excerpt"></span>' +
+            '<span class="wc-meta"><span>' + chars.toLocaleString() + '字</span><span>1,000字/分で ' + fmtTime(chars, 1000) + '</span><span class="wc-go">タップで読む →</span></span>';
+          card.querySelector('.wc-title').textContent = w.title;
+          card.querySelector('.wc-author').textContent = w.author;
+          card.querySelector('.wc-excerpt').textContent = excerpt + '…';
+          card.addEventListener('click', function () { openWork(w); });
+          list.appendChild(card);
+        });
+      }
+
+      // ---------- リーダー ----------
+      var built = null; // {chunks, total, paras}
+
+      function openWork(w) {
+        stopPlay();
+        state.work = w;
+        state.idx = 0;
+        state.elapsedBefore = 0;
+        built = buildChunks(w.text, state.maxLen);
+        state.chunks = built.chunks;
+        state.totalChars = built.total;
+        $('r-title').textContent = w.title;
+        $('r-author').textContent = w.author || '';
+        // 出典リンクは外部ページ由来のタイトルを含むため、innerHTML文字列ではなく
+        // DOM生成＋textContentで組み立てる（マークアップ注入防止）
+        var srcEl = $('r-source');
+        srcEl.textContent = '';
+        var srcUrlOk = false;
+        if (w.url) {
+          try { var pu = new URL(w.url); srcUrlOk = (pu.protocol === 'http:' || pu.protocol === 'https:'); } catch (e) { srcUrlOk = false; }
+        }
+        if (srcUrlOk) {
+          srcEl.appendChild(document.createTextNode('出典：'));
+          var srcLink = document.createElement('a');
+          srcLink.href = w.url;
+          srcLink.target = '_blank';
+          srcLink.rel = 'noopener';
+          srcLink.textContent = '青空文庫「' + w.title + '」作品ページ';
+          srcEl.appendChild(srcLink);
+        } else {
+          srcEl.textContent = '読み込んだテキストです。';
+        }
+        $('finish').classList.remove('show');
+        $('fulltext').classList.add('hidden');
+        clearSearch();
+        hideDictCard();
+        buildFullText();
+        updateFixedTempoLabel();
+        $('view-library').classList.add('hidden');
+        $('view-reader').classList.remove('hidden');
+        window.scrollTo(0, 0);
+        render();
+      }
+
+      function goLibrary() {
+        stopPlay();
+        $('view-reader').classList.add('hidden');
+        $('view-library').classList.remove('hidden');
+        window.scrollTo(0, 0);
+      }
+
+      function cur() { return state.chunks[state.idx]; }
+
+      function render() {
+        var n = state.chunks.length;
+        var c = cur();
+        setPhraseEl($('flash'), c ? c.t : '（終わり）');
+        setPhraseEl($('ctx-prev'), state.showContext && state.idx > 0 ? state.chunks[state.idx - 1].t : '');
+        setPhraseEl($('ctx-next'), state.showContext && state.idx < n - 1 ? state.chunks[state.idx + 1].t : '');
+        var readChars = c ? c.start : state.totalChars;
+        var pct = state.totalChars ? (readChars / state.totalChars) * 100 : 0;
+        $('prog-fill').style.width = pct + '%';
+        $('prog-knob').style.left = pct + '%';
+        $('progress').setAttribute('aria-valuenow', Math.round(pct));
+        $('pos-left').textContent = Math.min(state.idx + 1, n) + ' / ' + n + ' フレーズ';
+        $('pos-mid').textContent = '進み具合 ' + Math.floor(pct) + '%';
+        var remain = state.totalChars - readChars;
+        if (state.tempoMode === 'fixed') {
+          $('pos-right').textContent = '残り ' + fmtTime(remain, state.fixedCpm) + '（' + remain.toLocaleString() + '字）';
+        } else {
+          $('pos-right').textContent = '残り ' + fmtTime(remain, state.speed) + '（' + remain.toLocaleString() + '字）';
+        }
+        $('paused-badge').classList.toggle('hidden', state.playing || state.idx === 0 && !state.startedAt);
+        $('icon-play').classList.toggle('hidden', state.playing);
+        $('icon-pause').classList.toggle('hidden', !state.playing);
+        markCurrentPara();
+      }
+
+      // 一定テンポ：字/分（fixedCpm）を、現在のフレーズ長での平均文字数で割り、
+      // 「回/分」に換算して一定間隔を作る。フレーズ長を変えても字/分は同じになる。
+      function avgChunkLen() {
+        if (state.chunks && state.chunks.length && state.totalChars) return state.totalChars / state.chunks.length;
+        return state.maxLen * 0.8;
+      }
+      function fixedFramesPerMin() { return state.fixedCpm / avgChunkLen(); }
+      function fixedIntervalMs() { return Math.max(40, 60000 / fixedFramesPerMin()); }
+      // 句読点での追加停止（文字数に合わせる方式のみ）。
+      // 末尾の閉じ括弧・引用符は飛ばして、その内側の句読点で判定する。
+      var TRAILING_CLOSE = '」』）〕］｝〉》】”’"';
+      function punctuationPauseMs(text) {
+        if (!text) return 0;
+        var s = String(text).replace(/\s+$/, '');
+        while (s.length && TRAILING_CLOSE.indexOf(s.charAt(s.length - 1)) >= 0) s = s.slice(0, -1);
+        if (!s.length) return 0;
+        var last = s.charAt(s.length - 1);
+        if ('。．？！?!'.indexOf(last) >= 0) return state.pauseEndSec * 1000;
+        if ('、，,'.indexOf(last) >= 0) return state.pauseCommaSec * 1000;
+        return 0;
+      }
+      function currentDelayMs() {
+        if (state.tempoMode === 'fixed') return fixedIntervalMs();
+        var chunk = state.chunks[state.idx];
+        var len = chunk ? chunk.t.length : 0;
+        var base = Math.max(30, (len / state.speed) * 60000);
+        return base + (chunk ? punctuationPauseMs(chunk.t) : 0);
+      }
+      function step() {
+        if (!state.playing) return;
+        if (state.idx >= state.chunks.length) { finishReading(); return; }
+        render();
+        var delay = currentDelayMs();
+        state.timer = setTimeout(function () {
+          state.idx++;
+          if (state.idx >= state.chunks.length) { finishReading(); return; }
+          step();
+        }, delay);
+      }
+
+      function startPlay() {
+        if (rangeMode) setRangeMode(false);
+        if (state.idx >= state.chunks.length) state.idx = 0;
+        if (state.playing) return;
+        state.playing = true;
+        scheduleFullTextMode(false);
+        state.startedAt = Date.now();
+        state.charsAtStart = cur() ? cur().start : 0;
+        $('finish').classList.remove('show');
+        step();
+        render();
+      }
+
+      function stopPlay() {
+        var wasPlaying = state.playing;
+        if (state.startedAt) state.elapsedBefore += Date.now() - state.startedAt;
+        state.startedAt = null;
+        state.playing = false;
+        if (wasPlaying) scheduleFullTextMode(true);
+        if (state.timer) { clearTimeout(state.timer); state.timer = null; }
+        if (state.work) render();
+      }
+
+      function togglePlay() { state.playing ? stopPlay() : startPlay(); }
+
+      function finishReading() {
+        stopPlay();
+        state.idx = state.chunks.length;
+        render();
+        $('flash').textContent = '（おわり）';
+        var ms = state.elapsedBefore;
+        var sec = Math.round(ms / 1000);
+        var mm = Math.floor(sec / 60), ss = sec % 60;
+        var avg = ms > 0 ? Math.round(state.totalChars / (ms / 60000)) : state.speed;
+        $('finish-stats').textContent =
+          '「' + state.work.title + '」全' + state.totalChars.toLocaleString() + '字を読み終えました。' +
+          'かかった時間は ' + (mm > 0 ? mm + '分' : '') + ss + '秒、平均 約' + avg.toLocaleString() + '字/分でした。';
+        $('finish').classList.add('show');
+        $('finish').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function seekTo(idx) {
+        var wasPlaying = state.playing;
+        stopPlay();
+        state.idx = Math.max(0, Math.min(state.chunks.length - 1, idx));
+        $('finish').classList.remove('show');
+        render();
+        if (wasPlaying) startPlay();
+      }
+
+      function skipPara(dir) {
+        if (!cur()) return;
+        var p = cur().para + dir;
+        if (dir > 0) {
+          var i = state.chunks.findIndex(function (c) { return c.para >= p; });
+          if (i >= 0) seekTo(i);
+        } else {
+          // 現在の段落の頭か、前の段落の頭へ
+          var startOfCur = state.chunks.findIndex(function (c) { return c.para === cur().para; });
+          if (state.idx > startOfCur) { seekTo(startOfCur); return; }
+          var j = -1;
+          for (var k = 0; k < state.chunks.length; k++) if (state.chunks[k].para === p) { j = k; break; }
+          if (j >= 0) seekTo(j);
+        }
+      }
+
+      // ---------- 本文（ページ表示） ----------
+      function buildFullText() {
+        var box = $('ft-body');
+        box.innerHTML = '';
+        if (!built) return;
+        built.paras.forEach(function (p, pi) {
+          var el = document.createElement('p');
+          el.textContent = p;
+          el.setAttribute('data-para', pi);
+          el.addEventListener('click', function () {
+            var i = state.chunks.findIndex(function (c) { return c.para === pi; });
+            if (i >= 0) {
+              seekTo(i);
+              $('stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          });
+          box.appendChild(el);
+        });
+        ftWordMode = false;
+      }
+      function markCurrentPara() {
+        if ($('fulltext').classList.contains('hidden') || !cur()) return;
+        var ps = $('ft-body').querySelectorAll('p');
+        ps.forEach(function (el) {
+          el.classList.toggle('current', Number(el.getAttribute('data-para')) === cur().para);
+        });
+      }
+
+      // ---------- テンポ・速度 ----------
+      function fmtFixedInterval() {
+        var sec = fixedIntervalMs() / 1000;
+        var fpm = Math.round(fixedFramesPerMin());
+        return sec.toFixed(2) + '秒ごとに切り替え（約' + fpm.toLocaleString() + '回/分・1フレーズ平均約' + avgChunkLen().toFixed(1) + '字で換算）';
+      }
+      function updateFixedTempoLabel() {
+        $('tempo-range').value = state.fixedCpm;
+        $('tempo-val').textContent = state.fixedCpm.toLocaleString();
+        $('tempo-interval').textContent = fmtFixedInterval();
+        $('tempo-chips').querySelectorAll('.chip').forEach(function (ch) {
+          ch.setAttribute('aria-pressed', Number(ch.getAttribute('data-fcpm')) === state.fixedCpm ? 'true' : 'false');
+        });
+      }
+      function setFixedCpm(v) {
+        state.fixedCpm = Math.max(300, Math.min(10000, Math.round(v / 50) * 50));
+        updateFixedTempoLabel();
+        if (state.work) render();
+      }
+      function setTempoMode(mode) {
+        state.tempoMode = mode === 'proportional' ? 'proportional' : 'fixed';
+        $('seg-tempo-mode').querySelectorAll('button').forEach(function (b) {
+          b.setAttribute('aria-pressed', b.getAttribute('data-mode') === state.tempoMode ? 'true' : 'false');
+        });
+        $('tempo-fixed').classList.toggle('hidden', state.tempoMode !== 'fixed');
+        $('tempo-prop').classList.toggle('hidden', state.tempoMode !== 'proportional');
+        if (state.work) render();
+      }
+      function bumpTempo(dir) {
+        if (state.tempoMode === 'fixed') setFixedCpm(state.fixedCpm + dir * 100);
+        else setSpeed(state.speed + dir * 100);
+      }
+      function setShowContext(on) {
+        state.showContext = !!on;
+        $('seg-context').querySelectorAll('button').forEach(function (b) {
+          b.setAttribute('aria-pressed', (b.getAttribute('data-ctx') === 'on') === state.showContext ? 'true' : 'false');
+        });
+        $('stage').classList.toggle('no-context', !state.showContext);
+        if (state.work) render();
+      }
+      function setSpeed(v) {
+        state.speed = Math.max(200, Math.min(10000, Math.round(v / 50) * 50));
+        $('speed-range').value = state.speed;
+        $('speed-val').textContent = state.speed.toLocaleString();
+        var chips = $('speed-chips').querySelectorAll('.chip');
+        chips.forEach(function (ch) {
+          ch.setAttribute('aria-pressed', Number(ch.getAttribute('data-speed')) === state.speed ? 'true' : 'false');
+        });
+        updatePauseLabels();
+        if (state.work) render();
+      }
+      // ---------- 句読点での追加停止（秒） ----------
+      function clampPauseSec(v) {
+        return Math.max(0, Math.min(1, Math.round(v / 0.05) * 0.05));
+      }
+      function updatePauseLabels() {
+        var cr = $('pause-comma-range'), er = $('pause-end-range');
+        if (!cr || !er) return;
+        cr.value = state.pauseCommaSec;
+        er.value = state.pauseEndSec;
+        $('pause-comma-val').textContent = state.pauseCommaSec.toFixed(2);
+        $('pause-end-val').textContent = state.pauseEndSec.toFixed(2);
+        $('pause-chips').querySelectorAll('.chip').forEach(function (ch) {
+          var p = ch.getAttribute('data-pause').split(',');
+          var on = Math.abs(Number(p[0]) - state.pauseCommaSec) < 0.001 && Math.abs(Number(p[1]) - state.pauseEndSec) < 0.001;
+          ch.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        var baseSec = (10 / state.speed) * 60;
+        $('pause-example').textContent =
+          '例：今の速度 ' + state.speed.toLocaleString() + '字/分では、10字のフレーズの表示は約' + baseSec.toFixed(2) + '秒。' +
+          '末尾が「、」なら約' + (baseSec + state.pauseCommaSec).toFixed(2) + '秒、「。？！」なら約' + (baseSec + state.pauseEndSec).toFixed(2) + '秒になります。';
+      }
+      function setPauseComma(v) {
+        state.pauseCommaSec = clampPauseSec(Number(v) || 0);
+        updatePauseLabels();
+      }
+      function setPauseEnd(v) {
+        state.pauseEndSec = clampPauseSec(Number(v) || 0);
+        updatePauseLabels();
+      }
+      function setPausePair(commaSec, endSec) {
+        state.pauseCommaSec = clampPauseSec(Number(commaSec) || 0);
+        state.pauseEndSec = clampPauseSec(Number(endSec) || 0);
+        updatePauseLabels();
+      }
+
+      // ---------- テキスト読み込み ----------
+      function cleanAozoraText(text) {
+        return text
+          .replace(/\r\n?/g, '\n')
+          .replace(/［＃[^］]*］/g, '')
+          .replace(/《[^》]*》/g, '')
+          .replace(/｜/g, '')
+          .replace(/(.)(.)／＼/g, '$1$2$1$2')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+      }
+      function loadCustomText(title, rawText) { openImported(title, '', rawText, ''); }
+      function openImported(title, author, rawText, sourceUrl) {
+        var text = cleanAozoraText(rawText);
+        if (text.replace(/\s/g, '').length < 30) {
+          showLoadError('テキストが短すぎます。本文が含まれているか確認してください。');
+          return false;
+        }
+        hideLoadError();
+        openWork({ title: title || '読み込んだテキスト', author: author || '', text: text, url: sourceUrl || '' });
+        return true;
+      }
+      function showLoadError(msg) { var e = $('load-err'); e.textContent = msg; e.classList.remove('hidden'); }
+      function hideLoadError() { $('load-err').classList.add('hidden'); }
+
+      function decodeTextFile(buf) {
+        try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+        catch (e) { return new TextDecoder('shift_jis').decode(buf); }
+      }
+      // 青空文庫のHTMLは Shift_JIS。UTF-8として読めなければ Shift_JIS で読む（decodeTextFileと同じ方針）
+      function decodeHtmlBytes(buf) { return decodeTextFile(buf); }
+
+      // ---------- HTMLファイル取り込み用の本文抽出 ----------
+      // 読み込んだHTMLファイル（端末内だけで処理）から本文・タイトル・著者を取り出す。
+      // URLを指定してのオンライン取り込みは行わない（中継プロキシ連携は廃止済み）。
+      function textOf(el) { return el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+
+      // HTML文字列から本文・タイトル・著者を取り出す。
+      // 青空文庫の作品ページ（card）の場合は本文ページへのリンクを nextUrl で返す。
+      function extractFromHtml(html, baseUrl) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var title = textOf(doc.querySelector('.header .title, h1.title, .title')) || textOf(doc.querySelector('h1'));
+        var author = textOf(doc.querySelector('.header .author, h2.author, .author')) || textOf(doc.querySelector('h2'));
+        if (!title && doc.title) title = doc.title.replace(/\s*[|｜-].*$/, '').trim();
+        if (title.indexOf('図書カード') >= 0 && doc.title) title = doc.title.replace(/^図書カード[：:]\s*/, '').trim();
+        if (author === title) author = '';
+        if (/データ$|目次|一覧/.test(author)) author = '';
+
+        var root = doc.querySelector('.main_text') || doc.querySelector('article') || doc.querySelector('main') || doc.body;
+        var bodyText = '';
+        if (root) {
+          var clone = root.cloneNode(true);
+          clone.querySelectorAll('script, style, noscript, rt, rp, form, nav').forEach(function (el) { el.remove(); });
+          clone.querySelectorAll('br').forEach(function (br) {
+            br.parentNode.insertBefore(doc.createTextNode('\n'), br);
+            br.remove();
+          });
+          clone.querySelectorAll('p, div, h1, h2, h3, h4, h5, h6, li, tr, blockquote, pre').forEach(function (el) {
+            el.appendChild(doc.createTextNode('\n\n'));
+          });
+          bodyText = clone.textContent || '';
+        }
+        // 奥付（底本情報）以降は本文ではないので切り落とす
+        var teihon = bodyText.indexOf('底本：');
+        if (teihon > 100) bodyText = bodyText.slice(0, teihon);
+        bodyText = bodyText.replace(/　/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n[ \t]+/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+
+        // 作品ページ（図書カード）判定：本文（.main_text）が無く、本文ファイルへの
+        // リンクがある場合は、カード側の案内文を本文と誤認せず本文ページへ進む。
+        // カードの案内文は200字を超えるため、文字数だけでは判定しない。
+        var hasMainText = !!doc.querySelector('.main_text');
+        var nextUrl = '';
+        if (baseUrl) {
+          var links = doc.querySelectorAll('a[href]');
+          for (var i = 0; i < links.length; i++) {
+            var href = links[i].getAttribute('href') || '';
+            if (/files\/[^"']*\.html?($|[?#])/i.test(href) || (/\.html?($|[?#])/i.test(href) && /いますぐ|ＸＨＴＭＬ|XHTML/i.test(links[i].textContent || ''))) {
+              try { nextUrl = new URL(href, baseUrl).href; } catch (e) { nextUrl = ''; }
+              if (nextUrl && nextUrl !== baseUrl) break;
+              nextUrl = '';
+            }
+          }
+        }
+        var cleanedLen = cleanAozoraText(bodyText).replace(/\s/g, '').length;
+        if (nextUrl && (!hasMainText || cleanedLen < 200)) {
+          return { title: title, author: author, text: bodyText, nextUrl: nextUrl };
+        }
+        return { title: title, author: author, text: bodyText, nextUrl: '' };
+      }
+
+      function loadFromHtmlString(html, sourceUrl) {
+        var r = extractFromHtml(html, sourceUrl || '');
+        return r;
+      }
+
+      // ---------- 全画面 ----------
+      // 実Fullscreen（Fullscreen API）は、共有ページのように埋め込み（iframe）側で
+      // fullscreen許可が与えられていない環境や、iPhoneのSafariでは使えない。
+      // その場合は「疑似全画面」（ステージを position:fixed で画面いっぱいに広げる
+      // 表示）に切り替えるので、どの環境でも全画面風に読める。
+      var pseudoFs = false;
+      function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+      // 横向きロックの試行。実Fullscreen＋Android Chrome等では効くが、
+      // iPhoneのSafariには画面回転を固定するAPIが無いため失敗する。
+      // その場合はCSS側の「横向きにすると読みやすくなります」案内と
+      // 横向き時のレイアウト最適化で対応する（失敗は静かに無視する）。
+      function tryLockLandscape() {
+        try {
+          if (screen.orientation && screen.orientation.lock) {
+            var p = screen.orientation.lock('landscape');
+            if (p && p.catch) p.catch(function () { /* 非対応環境では何もしない */ });
+          }
+        } catch (e) { /* 非対応環境では何もしない */ }
+      }
+      function tryUnlockOrientation() {
+        try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) { /* 無視 */ }
+      }
+      function updateFsLabel() {
+        var b = $('btn-fullscreen');
+        if (b) b.textContent = (isFullscreen() || pseudoFs) ? '全画面を終わる' : '全画面で読む';
+      }
+      function enterPseudoFs() {
+        var el = $('stage');
+        if (!el) return;
+        pseudoFs = true;
+        el.classList.add('pseudo-fs');
+        document.body.classList.add('pseudo-fs-lock');
+        tryLockLandscape();
+        updateFsLabel();
+      }
+      function exitPseudoFs() {
+        var el = $('stage');
+        pseudoFs = false;
+        if (el) el.classList.remove('pseudo-fs');
+        document.body.classList.remove('pseudo-fs-lock');
+        tryUnlockOrientation();
+        updateFsLabel();
+      }
+      function toggleFullscreen() {
+        if (isFullscreen()) {
+          var exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) exit.call(document);
+          return;
+        }
+        if (pseudoFs) { exitPseudoFs(); return; }
+        var el = $('stage');
+        var req = el.requestFullscreen || el.webkitRequestFullscreen;
+        // APIが無い、または埋め込み側ポリシーで無効な場合は最初から疑似全画面にする
+        if (!req || document.fullscreenEnabled === false) { enterPseudoFs(); return; }
+        try {
+          var p = req.call(el);
+          if (p && p.catch) p.catch(function () { enterPseudoFs(); });
+          if (p && p.then) p.then(function () { tryLockLandscape(); });
+        } catch (e) { enterPseudoFs(); }
+      }
+      function exitFullscreenOnly(e) {
+        if (e) e.stopPropagation();
+        if (pseudoFs) exitPseudoFs();
+        if (isFullscreen()) {
+          var exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) exit.call(document);
+        }
+      }
+      function onFsChange() { if (!isFullscreen() && !pseudoFs) tryUnlockOrientation(); updateFsLabel(); }
+
+      // ---------- 単語の切り出し（停止中のタップ辞書用） ----------
+      var segJa = null;
+      try { if (typeof Intl !== 'undefined' && Intl.Segmenter) segJa = new Intl.Segmenter('ja', { granularity: 'word' }); } catch (e) { segJa = null; }
+      function segmentWords(text) {
+        if (segJa) {
+          try {
+            var segs = Array.from(segJa.segment(text)).map(function (s) {
+              return { text: s.segment, word: !!s.isWordLike };
+            });
+            if (segs.length) return segs;
+          } catch (e) { /* フォールバックへ */ }
+        }
+        var parts = text.match(/[一-龯々〆ヶ]+|[ぁ-ゖ]+|[ァ-ヿ]+|[A-Za-z0-9Ａ-Ｚａ-ｚ０-９]+|./g) || [];
+        return parts.map(function (p) {
+          return { text: p, word: !/^[、。！？!?…・：；『』「」()（）【】〈〉《》\s]+$/.test(p) };
+        });
+      }
+      function fillWordSpans(el, text) {
+        el.textContent = '';
+        var segs = segmentWords(text);
+        el._segs = segs;
+        segs.forEach(function (sg, si) {
+          if (sg.word) {
+            var s = document.createElement('span');
+            s.className = 'word';
+            s.setAttribute('data-word', sg.text);
+            s.setAttribute('data-si', si);
+            s.textContent = sg.text;
+            sg.span = s;
+            el.appendChild(s);
+          } else {
+            el.appendChild(document.createTextNode(sg.text));
+          }
+        });
+      }
+
+      // ---------- 単語候補の生成（分割の精度対策） ----------
+      // Intl.Segmenter は「蔽われた」を「蔽｜われ｜た」のように割り、
+      // 1セグメントだけを引くと項目に当たらないことがある。
+      // タップ時は、前後のセグメントを結合した候補（漢字のかたまり＋送り仮名）と、
+      // 活用を終止形に戻した候補（蔽われた→蔽う、書かれた→書く）も作り、
+      // 辞書に項目がある候補を優先して引く。
+      var KANJI_RE = /[一-龯々〆ヶ]/;
+      var KANJI_ONLY_RE = /^[一-龯々〆ヶ]+$/;
+      var HIRA_ONLY_RE = /^[ぁ-ゖー]+$/;
+      var KATA_ONLY_RE = /^[ァ-ヿー]+$/;
+      var PARTICLE_SEGS = {};
+      // 助詞・助動詞として扱い、結合を止めるセグメント。
+      // 「か」「な」など1字のものは動詞の語幹（書かれた の「か」）と区別できないため入れない
+      'の,は,が,を,に,へ,と,や,も,から,まで,より,ので,のに,では,には,だけ,ほど,でも,です,ます'.split(',').forEach(function (p) { PARTICLE_SEGS[p] = true; });
+
+      function segIsCore(sg) { return KANJI_RE.test(sg.text) || KATA_ONLY_RE.test(sg.text); }
+
+      // 終止形（辞書形）候補：受身・過去・テ形・否定の活用を戻す
+      var A_ROW_TO_U = { 'わ': 'う', 'か': 'く', 'が': 'ぐ', 'さ': 'す', 'た': 'つ', 'な': 'ぬ', 'ば': 'ぶ', 'ま': 'む', 'ら': 'る' };
+      var RENYOU_TO_END = { 'い': ['く', 'ぐ'], 'き': ['く'], 'ぎ': ['ぐ'], 'し': ['す'], 'ち': ['つ'], 'に': ['ぬ'], 'び': ['ぶ'], 'み': ['む'], 'り': ['る'], 'っ': ['つ', 'う'], 'ん': ['む', 'ぶ', 'ぬ'] };
+      var I_E_ROW_RE = /^[いきしちにひみりぎじぢびぴえけせてねへめれげぜでべぺ]$/;
+      function dictFormCandidates(w) {
+        var out = [];
+        if (!KANJI_RE.test(w)) return out;
+        function push(s) { if (s && s !== w && out.indexOf(s) < 0) out.push(s); }
+        var stem, last, arr;
+        // 〜られた／〜られる／〜れた／〜れる（受身・可能など）→ 終止形
+        var sufLen = /られた$|られる$/.test(w) ? 3 : (/れた$|れる$/.test(w) ? 2 : 0);
+        if (sufLen) {
+          stem = w.slice(0, w.length - sufLen);
+          last = stem.charAt(stem.length - 1);
+          if (A_ROW_TO_U[last]) push(stem.slice(0, -1) + A_ROW_TO_U[last]);
+          else if (I_E_ROW_RE.test(last) || KANJI_RE.test(last)) push(stem + 'る');
+        }
+        // 〜た／〜だ／〜て／〜で（過去・テ形）→ 終止形
+        if (/[ただてで]$/.test(w)) {
+          stem = w.slice(0, -1);
+          last = stem.charAt(stem.length - 1);
+          arr = RENYOU_TO_END[last];
+          if (arr) arr.forEach(function (c) { push(stem.slice(0, -1) + c); });
+          else if (I_E_ROW_RE.test(last) || KANJI_RE.test(last)) push(stem + 'る');
+        }
+        // 〜ない（否定）→ 終止形（語幹末尾はあ段）
+        if (/ない$/.test(w)) {
+          stem = w.slice(0, -2);
+          last = stem.charAt(stem.length - 1);
+          if (A_ROW_TO_U[last]) push(stem.slice(0, -1) + A_ROW_TO_U[last]);
+        }
+        return out.slice(0, 4);
+      }
+
+      // 結合を止める「硬い」助詞。これらが範囲の内側にある候補は作らない
+      // （「王の思う壺」の「の」や「身体疲労が…」の「が」を越えてくっつけないため）。
+      // 「でも」だけは「どうでもいい」のように語の一部になり得るので内側を許可する。
+      var HARD_PARTICLES = {};
+      'の,は,が,を,に,へ,と,や,も,から,まで,より,ので,のに,には,では,だけ,ほど'.split(',').forEach(function (p) { HARD_PARTICLES[p] = true; });
+      // 範囲の末尾に来てはいけない助詞・助動詞・終助詞（末尾がこれらなら候補にしない。
+      // ただし範囲をさらに伸ばした候補は作る）
+      var BAD_END_SEGS = {};
+      'だ,です,ます,ぞ,ね,よ,わ,か,な,でも,の,は,が,を,に,へ,と,も'.split(',').forEach(function (p) { BAD_END_SEGS[p] = true; });
+
+      // タップされたセグメントを中心に、前後最大5セグメントまでの結合候補を
+      // 長い順に返す。各候補は {text, spans} で、spans はハイライトすべき範囲。
+      // 辞書に項目がある候補だけが採用される（lookupWord側）ので、長めの候補を
+      // 広く作っても「若い紳士」のような過剰結合にはならない（辞書に無い結合は不採用）。
+      function wordCandidates(el, tappedSpan) {
+        var fallback = [{ text: tappedSpan.textContent, spans: [tappedSpan] }];
+        var segs = el && el._segs;
+        if (!segs) return fallback;
+        var i = Number(tappedSpan.getAttribute('data-si'));
+        if (!(i >= 0) || !segs[i] || !segs[i].word) return fallback;
+        if (PARTICLE_SEGS[segs[i].text]) return fallback;
+
+        var MAXSEG = 5, MAXLEN = 12;
+        var list = [];
+        var seen = {};
+        var aMin = Math.max(0, i - (MAXSEG - 1));
+        var bMax = Math.min(segs.length - 1, i + (MAXSEG - 1));
+        for (var a = aMin; a <= i; a++) {
+          if (!segs[a].word || !segs[a].span) continue;
+          if (PARTICLE_SEGS[segs[a].text]) continue; // 助詞始まりの候補は作らない
+          var text = '';
+          for (var b = a; b <= bMax && b - a < MAXSEG; b++) {
+            if (!segs[b].word || !segs[b].span) break; // 句読点などの非単語を越えない
+            if (b > a && HARD_PARTICLES[segs[b].text]) break; // 硬い助詞を内側に含めない
+            if (b > a && segIsCore(segs[b]) && !segIsCore(segs[b - 1])) break;
+            // ↑ 範囲の末尾がひらがな（送り仮名・活用・ひらがな語）のときは、後ろの
+            // 漢字の塊を取り込まない（「蔽われた裸」の「裸」、「どうでもいい話」の「話」）。
+            // 末尾が漢字・カタカナの塊なら複合語として取り込む（身体＋疲労、思う＋壺）。
+            text += segs[b].text;
+            if (b < i) continue; // タップ位置を含む範囲だけを候補にする
+            if (text.length > MAXLEN) break;
+            if (BAD_END_SEGS[segs[b].text]) continue; // 末尾が助詞・助動詞なら候補にしない
+            if (seen[text]) continue;
+            seen[text] = true;
+            var spans = [];
+            for (var j = a; j <= b; j++) spans.push(segs[j].span);
+            list.push({ text: text, spans: spans });
+          }
+        }
+        if (!list.length) return fallback;
+        list.sort(function (x, y) { return y.text.length - x.text.length || x.spans.length - y.spans.length; });
+        // 各表層候補の直後に、その終止形候補を差し込む（蔽われた→蔽う、書かれた→書く）
+        var out = [];
+        list.forEach(function (c) {
+          out.push(c);
+          dictFormCandidates(c.text).forEach(function (f) {
+            if (!seen[f]) { seen[f] = true; out.push({ text: f, spans: c.spans }); }
+          });
+        });
+        return out.slice(0, 12);
+      }
+      // ---------- 単語タップの受け付け ----------
+      // 実機（特にアプリ内WebView）では、span要素へのclickが飛ばなかったり、
+      // ステージ全面の「タップで再生・停止」に飲み込まれたりすることがある。
+      // そのため単語タップは、ステージと本文への capture フェーズの委譲で受け、
+      // touchend でも直接処理する（touchendで処理したら合成clickは止める）。
+      function findWordEl(target) {
+        var el = target;
+        if (el && el.nodeType === 3) el = el.parentElement;
+        if (!el || !el.closest) return null;
+        return el.closest('.word');
+      }
+      var dictForEl = null; // 辞書カードが今どの単語要素に対して開いているか
+      function markWordHits(spans) {
+        var prev = document.querySelectorAll('.word.hit');
+        for (var i = 0; i < prev.length; i++) prev[i].classList.remove('hit');
+        if (spans) spans.forEach(function (s) { if (s) s.classList.add('hit'); });
+      }
+      function onWordTap(w, opts) {
+        dictForEl = w;
+        markWordHits([w]);
+        lookupWord(wordCandidates(w.parentNode, w), opts);
+      }
+      function onWordClickCapture(e) {
+        if (state.playing || rangeMode) return;
+        var w = findWordEl(e.target);
+        if (!w) return;
+        e.stopPropagation();
+        onWordTap(w);
+      }
+      var wordTouchStart = null;
+      function onWordTouchStart(e) {
+        var t = e.changedTouches && e.changedTouches[0];
+        wordTouchStart = t ? { x: t.clientX, y: t.clientY } : null;
+      }
+      function onWordTouchEnd(e) {
+        var start = wordTouchStart;
+        wordTouchStart = null;
+        if (state.playing || !start || rangeMode) return;
+        var t = e.changedTouches && e.changedTouches[0];
+        if (!t) return;
+        var dx = t.clientX - start.x, dy = t.clientY - start.y;
+        if (dx * dx + dy * dy > 144) return; // 動いた指はスクロール等として扱い、タップにしない
+        var w = findWordEl(e.target);
+        if (!w) return;
+        e.preventDefault(); // 合成clickを止め、ステージの再生・停止切替と二重発火を防ぐ
+        onWordTap(w);
+      }
+      // マウス環境向け：単語にポインタを重ねて少し止めると辞書を出す（ホバー表示）。
+      // タッチ操作では pointerType が mouse/pen にならないため、タップ表示とは競合しない。
+      // ホバーで開くときは画面をスクロールさせず、今の読書位置を保つ。
+      var hoverTimer = null;
+      var hoverEl = null;
+      function clearWordHover() {
+        if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = null; }
+        hoverEl = null;
+      }
+      function onWordPointerOver(e) {
+        if (state.playing || rangeMode) return;
+        if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+        var w = findWordEl(e.target);
+        if (!w || w === hoverEl) return;
+        clearWordHover();
+        hoverEl = w;
+        hoverTimer = setTimeout(function () {
+          hoverTimer = null;
+          if (state.playing || hoverEl !== w) return;
+          var card = $('dict-card');
+          if (card && !card.classList.contains('hidden') && dictForEl === w) return;
+          onWordTap(w, { noScroll: true });
+        }, 300);
+      }
+      function onWordPointerOut(e) {
+        if (!hoverEl) return;
+        if (findWordEl(e.target) !== hoverEl) return;
+        if (e.relatedTarget && findWordEl(e.relatedTarget) === hoverEl) return;
+        clearWordHover();
+      }
+      function bindWordTap(container) {
+        if (!container) return;
+        container.addEventListener('click', onWordClickCapture, true);
+        container.addEventListener('touchstart', onWordTouchStart, { passive: true });
+        container.addEventListener('touchend', onWordTouchEnd, { passive: false });
+        container.addEventListener('pointerover', onWordPointerOver);
+        container.addEventListener('pointerout', onWordPointerOut);
+      }
+
+      // ---------- 範囲指定モード ----------
+      // 自動分割が割ってしまう語を、利用者がドラッグでなぞった範囲の文字列
+      // そのままで調べるための救済策。モード切替式にし、ONの間は通常の
+      // タップ引き・ホバー引き、ステージのタップ再生/停止、本文ページの
+      // 段落タップ（移動）を受け付けないので、通常操作とは競合しない。
+      var rangeMode = false;
+      var rangeDrag = null; // {owner, start, cur} ドラッグ中の選択範囲
+      function rangeSpans(owner, a, b) {
+        var spans = [];
+        var segs = (owner && owner._segs) || [];
+        for (var k = a; k <= b; k++) if (segs[k] && segs[k].span) spans.push(segs[k].span);
+        return spans;
+      }
+      function paintRangeDrag() {
+        if (!rangeDrag) return;
+        var a = Math.min(rangeDrag.start, rangeDrag.cur);
+        var b = Math.max(rangeDrag.start, rangeDrag.cur);
+        markWordHits(rangeSpans(rangeDrag.owner, a, b));
+      }
+      function setRangeMode(on) {
+        rangeMode = !!on;
+        rangeDrag = null;
+        clearWordHover();
+        var btn = $('btn-range-mode');
+        if (btn) {
+          btn.setAttribute('aria-pressed', rangeMode ? 'true' : 'false');
+          btn.textContent = rangeMode ? '範囲指定モードを終わる' : '範囲を指定して調べる';
+        }
+        var note = $('range-note');
+        if (note) note.textContent = rangeMode
+          ? '範囲指定モード中：単語をドラッグ（スマホは触れたまま滑らせる）でなぞると、その範囲の文字列をそのまま調べます。タップでの再生・停止や段落移動は、モードを終わると戻ります。'
+          : '自動の単語分割で割れてしまう語は、このモードで自分で範囲をなぞって調べられます。';
+        var st = $('stage');
+        if (st) st.classList.toggle('range-mode', rangeMode);
+        var ft = $('ft-body');
+        if (ft) ft.classList.toggle('range-mode', rangeMode);
+        if (!rangeMode) markWordHits(null);
+      }
+      function toggleRangeMode() {
+        if (rangeMode) { setRangeMode(false); return; }
+        if (state.playing) stopPlay(); // 停止して単語スパンを出した状態で始める
+        setRangeMode(true);
+      }
+      function onRangePointerDown(e) {
+        if (!rangeMode || state.playing) return;
+        if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 2) return;
+        var w = findWordEl(e.target);
+        if (!w || !w.parentNode || !w.parentNode._segs) return;
+        e.preventDefault();
+        var si = Number(w.getAttribute('data-si'));
+        rangeDrag = { owner: w.parentNode, start: si, cur: si };
+        dictForEl = w;
+        paintRangeDrag();
+      }
+      function onRangePointerOver(e) {
+        if (!rangeDrag) return;
+        var w = findWordEl(e.target);
+        if (!w || w.parentNode !== rangeDrag.owner) return;
+        var si = Number(w.getAttribute('data-si'));
+        if (si !== rangeDrag.cur) { rangeDrag.cur = si; paintRangeDrag(); }
+      }
+      function finishRangeDrag() {
+        if (!rangeDrag) return;
+        var drag = rangeDrag;
+        rangeDrag = null;
+        var segs = drag.owner._segs || [];
+        var a = Math.min(drag.start, drag.cur), b = Math.max(drag.start, drag.cur);
+        var text = '';
+        for (var k = a; k <= b; k++) if (segs[k]) text += segs[k].text;
+        text = text.trim();
+        if (!text) { markWordHits(null); return; }
+        var spans = rangeSpans(drag.owner, a, b);
+        if (spans.length) dictForEl = spans[0];
+        // 範囲の文字列をそのまま1候補として引く（自動の結合候補は作らない）
+        lookupWord([{ text: text, spans: spans }], {});
+      }
+      function bindRangeMode(container) {
+        if (!container) return;
+        container.addEventListener('pointerdown', onRangePointerDown);
+        container.addEventListener('pointerover', onRangePointerOver);
+        container.addEventListener('contextmenu', function (e) { if (rangeMode) e.preventDefault(); });
+        // モード中はクリックを先回りで止め、段落タップでの移動などに流さない
+        // （全画面の終了ボタンだけはモード中でも効くようにする）
+        container.addEventListener('click', function (e) {
+          if (!rangeMode) return;
+          if (e.target && e.target.closest && e.target.closest('.fs-exit')) return;
+          e.stopPropagation(); e.preventDefault();
+        }, true);
+      }
+      window.addEventListener('pointerup', finishRangeDrag);
+      window.addEventListener('pointercancel', function () { rangeDrag = null; });
+      // 再生中はタップ＝停止の操作を優先し、単語タップは停止中だけ有効にする
+      function setPhraseEl(el, text) {
+        if (!el) return;
+        if (state.playing || !text) { el.textContent = text || ''; return; }
+        fillWordSpans(el, text);
+      }
+      function renderParaContent(el, text) {
+        if (state.playing) { el.textContent = text; return; }
+        fillWordSpans(el, text);
+      }
+      var ftWordMode = true;   // 本文ページが単語タップ可能な形で描画されているか
+      var ftModeTimer = null;
+      function rebuildFullTextContent() {
+        if (!built) return;
+        ftWordMode = !state.playing;
+        var ps = $('ft-body').querySelectorAll('p');
+        ps.forEach(function (el) {
+          var pi = Number(el.getAttribute('data-para'));
+          renderParaContent(el, built.paras[pi] || '');
+        });
+        markCurrentPara();
+      }
+      function applyFullTextMode(wordMode) {
+        ftWordMode = wordMode;
+        if ($('fulltext').classList.contains('hidden') || !built) return;
+        rebuildFullTextContent();
+      }
+      // 連続した再生/停止（シーク等）で本文DOMを何度も作り直さないよう、少し遅らせてまとめる
+      function scheduleFullTextMode(wordMode) {
+        if (ftModeTimer) clearTimeout(ftModeTimer);
+        ftModeTimer = setTimeout(function () {
+          ftModeTimer = null;
+          if ((!state.playing) === wordMode) applyFullTextMode(wordMode);
+        }, 60);
+      }
+
+      // ---------- 辞書（読み・意味） ----------
+      // 意味の取得は日本語ウィクショナリーのAPI（CORS対応）を使う。
+      // 項目が無い・取得できない場合は、辞書サイトへのリンクを必ず出す。
+      var dictSeq = 0;
+      var dictCache = {};
+      function hideDictCard() { var c = $('dict-card'); if (c) c.classList.add('hidden'); }
+      function cleanWikiText(s) {
+        var out = String(s || '');
+        out = out.replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '').replace(/<ref[^>]*\/>/gi, '').replace(/<[^>]+>/g, '');
+        for (var i = 0; i < 3; i++) out = out.replace(/\{\{[^{}]*\}\}/g, '');
+        out = out.replace(/\{\{[\s\S]*?\}\}/g, '');
+        out = out.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2').replace(/\[\[([^\]]+)\]\]/g, '$1');
+        out = out.replace(/'''?/g, '').replace(/\[\[|\]\]/g, '').trim();
+        return out;
+      }
+      function parseWiktionary(wt) {
+        var sec = wt;
+        var m = wt.match(/==\{\{L\|ja\}\}==([\s\S]*?)(\n----|\n==\{\{L\|)/);
+        if (m) sec = m[1];
+        var reading = '';
+        var pm = sec.match(/\{\{ja-pron\|([^|}]+)/);
+        if (pm && /[ぁ-んァ-ヶー]/.test(pm[1])) reading = pm[1].trim().replace(/[.．]/g, '');
+        if (!reading) {
+          var km = sec.match(/\{\{ja-kanjitab\|([^}]*)\}\}/);
+          if (km) reading = km[1].split('|').filter(function (p) { return p.indexOf('=') < 0; }).join('').trim();
+        }
+        if (!reading) {
+          var nm = sec.match(/\{\{ja-(?:noun|verb|adj|adv|prefix|suffix)[a-z-]*\|([ぁ-んァ-ヶー]+)/);
+          if (nm) reading = nm[1].trim();
+        }
+        if (!reading) {
+          var wm = sec.match(/\{\{ja-wagokanji\|([ぁ-んァ-ヶー]+)/);
+          if (wm) reading = wm[1].trim();
+        }
+        if (!reading) {
+          // 和語の漢字表記ページの見出し形式：'''[[蔽]]う'''（おおう）
+          var hm = sec.match(/'''[^'\n]*'''[（\(]([ぁ-んァ-ヶー]+)[）\)]/);
+          if (hm) reading = hm[1].trim();
+        }
+        if (!reading) {
+          var dm = wt.match(/\{\{kana-DEFAULTSORT\|([ぁ-んァ-ヶー]+)/);
+          if (dm) reading = dm[1].trim();
+        }
+        // 漢字項目が読み先のかな項目へ委譲されている形式（例: 若い → わかい）。
+        // 意味が取れないときは、かな項目を追って取得するための手がかりを返す。
+        var follow = '';
+        var fm = sec.match(/\{\{(?:wagokanji of|ja-wagokanji)\|([^}|]+)\}\}/);
+        if (fm) follow = fm[1].trim();
+        var defs = [];
+        sec.split('\n').forEach(function (line) {
+          if (!/^#[^#*:]/.test(line) && !/^##[^#*:]/.test(line)) return;
+          var d = cleanWikiText(line.replace(/^#+/, ''));
+          if (d && d.length >= 2 && defs.indexOf(d) < 0) defs.push(d);
+        });
+        return { reading: reading, defs: defs.slice(0, 4), follow: follow };
+      }
+      function renderDictResult(word, result) {
+        var readingEl = $('dict-reading');
+        var body = $('dict-body');
+        var src = $('dict-src');
+        body.innerHTML = '';
+        if (result && (result.reading || result.defs.length)) {
+          readingEl.textContent = result.reading ? '（' + result.reading + '）' : '';
+          if (result.defs.length) {
+            var ol = document.createElement('ol');
+            result.defs.forEach(function (d) {
+              var li = document.createElement('li');
+              li.textContent = d;
+              ol.appendChild(li);
+            });
+            body.appendChild(ol);
+          } else {
+            body.textContent = '意味の文章は取得できませんでした。下の辞書サイトで確認できます。';
+          }
+          src.textContent = '読み・意味は日本語ウィクショナリーから取得しています。詳しくは下の辞書サイトでも確認できます。';
+        } else {
+          readingEl.textContent = /^[ぁ-んァ-ヶー]+$/.test(word) ? '（' + word + '）' : '';
+          body.textContent = 'アプリ内辞書（日本語ウィクショナリー）に「' + word + '」の項目が見つかりませんでした。下の辞書サイトで確認できます。';
+          src.textContent = '';
+        }
+      }
+      // ウィクショナリーAPIからの本文取得は2段構えにする。
+      // 第1段は fetch（MediaWiki APIのCORS許可に必要な origin=* を付ける）。
+      // 共有ページのように表示環境側の方針で fetch が遮断される環境があるため、
+      // 失敗したら第2段として JSONP（scriptタグ読み込み。CORSの対象外で、
+      // 通信経路が異なる）に切り替える。
+      function wikitextFromJson(json) {
+        return json && json.parse && json.parse.wikitext ? String(json.parse.wikitext['*'] || '') : '';
+      }
+      function fetchWikitextViaFetch(word) {
+        var ctrl = ('AbortController' in window) ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
+        return fetch('https://ja.wiktionary.org/w/api.php?action=parse&page=' + encodeURIComponent(word) + '&prop=wikitext&format=json&origin=*', ctrl ? { signal: ctrl.signal } : {})
+          .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+          .then(function (json) { if (timer) clearTimeout(timer); return wikitextFromJson(json); })
+          .catch(function (e) { if (timer) clearTimeout(timer); throw e; });
+      }
+      var jsonpSeq = 0;
+      function fetchWikitextViaJsonp(word) {
+        return new Promise(function (resolve, reject) {
+          var cb = '__wkcb' + (++jsonpSeq) + '_' + Date.now();
+          var sc = document.createElement('script');
+          var done = false;
+          var timer = setTimeout(function () { cleanup(); reject(new Error('timeout')); }, 12000);
+          function cleanup() {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+            if (sc.parentNode) sc.parentNode.removeChild(sc);
+          }
+          window[cb] = function (json) { cleanup(); resolve(wikitextFromJson(json)); };
+          sc.onerror = function () { cleanup(); reject(new Error('script error')); };
+          sc.src = 'https://ja.wiktionary.org/w/api.php?action=parse&page=' + encodeURIComponent(word) + '&prop=wikitext&format=json&callback=' + cb;
+          document.head.appendChild(sc);
+        });
+      }
+      function fetchWikitext(word) {
+        return fetchWikitextViaFetch(word).catch(function () { return fetchWikitextViaJsonp(word); });
+      }
+      function setDictHead(word) {
+        $('dict-word').textContent = word;
+        // 辞書サイトへのリンクは取得結果によらず必ず出す（確実なフォールバック）
+        var links = $('dict-links');
+        links.innerHTML = '';
+        [
+          ['Weblio国語辞典で見る', 'https://www.weblio.jp/content/' + encodeURIComponent(word)],
+          ['コトバンクで見る', 'https://kotobank.jp/word/' + encodeURIComponent(word)],
+          ['ウィクショナリーで見る', 'https://ja.wiktionary.org/wiki/' + encodeURIComponent(word)],
+          ['Googleで検索', 'https://www.google.com/search?q=' + encodeURIComponent(word + ' 意味')]
+        ].forEach(function (pair) {
+          var a = document.createElement('a');
+          a.href = pair[1];
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = pair[0];
+          links.appendChild(a);
+        });
+      }
+      // 1語分の取得結果を返す。{ok:false} は通信自体の失敗、
+      // {ok:true, result:null} は「項目が無い」、result ありは項目が取れた状態。
+      // 漢字項目がかな項目へ委譲されている場合は、かな項目まで追って意味を取る。
+      // 通信失敗はキャッシュしない（次回タップで再試行できるように）。
+      function fetchEntry(word) {
+        if (Object.prototype.hasOwnProperty.call(dictCache, word)) return Promise.resolve(dictCache[word]);
+        return fetchWikitext(word).then(function (wt) {
+          var entry = { ok: true, result: null };
+          if (wt) {
+            var r = parseWiktionary(wt);
+            if (r.defs.length || r.reading || r.follow) entry.result = r;
+          }
+          var res = entry.result;
+          if (res && res.follow && !res.defs.length && res.follow !== word) {
+            return fetchWikitext(res.follow).then(function (wt2) {
+              var r2 = wt2 ? parseWiktionary(wt2) : null;
+              if (r2 && (r2.defs.length || r2.reading)) {
+                if (!r2.reading && res.reading) r2.reading = res.reading;
+                entry.result = r2;
+              }
+              dictCache[word] = entry;
+              return entry;
+            }).catch(function () { dictCache[word] = entry; return entry; });
+          }
+          dictCache[word] = entry;
+          return entry;
+        }).catch(function () { return { ok: false, result: null }; });
+      }
+      // 候補を長い順に試し、意味（定義）が取れた候補で確定する。
+      // 意味が無く読みだけ取れた候補（漢字だけの項目など）は、最後の受け皿として
+      // 使う。ただし最長候補でもタップした語でもない単漢字の読みは、文脈と違う
+      // 読み（音読みなど）を出してしまうため受け皿にしない。
+      function lookupWord(cands, opts) {
+        if (!cands || !cands.length || state.playing) return;
+        var card = $('dict-card');
+        card.classList.remove('hidden');
+        var head = cands[0].text;
+        setDictHead(head);
+        $('dict-reading').textContent = '';
+        var body = $('dict-body');
+        body.textContent = '読みと意味を調べています…';
+        $('dict-src').textContent = '';
+        // ホバーで開いた場合は、読んでいる場所から画面を動かさない
+        if (!(opts && opts.noScroll)) {
+          try { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { /* 下の手動スクロールで代替 */ }
+          // アプリ内WebViewでは scrollIntoView が効かないことがあるため、
+          // カードが画面外に残っていたら手動スクロールでも寄せる
+          setTimeout(function () {
+            var r = card.getBoundingClientRect();
+            if (r.bottom > window.innerHeight || r.top < 0) window.scrollBy(0, r.top - 72);
+          }, 380);
+        }
+        var seq = ++dictSeq;
+        var idx = 0;
+        var weak = null;    // 読みだけ取れた候補（受け皿）
+        var sawOk = false;  // 1件でも通信が成功したか
+        function finishWith(cand, res) {
+          if (res && !res.reading && /^[ぁ-んァ-ヶー]+$/.test(cand.text)) res.reading = cand.text;
+          if (cand.text !== head) setDictHead(cand.text);
+          markWordHits(cand.spans);
+          renderDictResult(cand.text, res);
+        }
+        function next() {
+          if (seq !== dictSeq) return;
+          if (idx >= cands.length) {
+            if (weak) { finishWith(weak.cand, weak.res); return; }
+            if (!sawOk) {
+              $('dict-reading').textContent = '';
+              body.textContent = '辞書の取得ができませんでした。この表示環境（共有ページなど）では、外部辞書への通信が遮断されている可能性があります。下の辞書サイトへのリンクから確認できます。';
+              $('dict-src').textContent = '';
+              return;
+            }
+            renderDictResult(head, null);
+            return;
+          }
+          var cand = cands[idx++];
+          fetchEntry(cand.text).then(function (entry) {
+            if (seq !== dictSeq) return;
+            if (entry.ok) sawOk = true;
+            var res = entry.result;
+            if (res && res.defs && res.defs.length) { finishWith(cand, res); return; }
+            if (!weak && res && (res.reading || res.follow) &&
+                (cand.text === head || !/^[一-龯々〆ヶ]$/.test(cand.text))) {
+              weak = { cand: cand, res: res };
+            }
+            next();
+          });
+        }
+        next();
+      }
+
+      // ---------- 本文検索 ----------
+      var searchState = { q: '', hits: [], cur: -1 };
+      function clearSearch() {
+        searchState = { q: '', hits: [], cur: -1 };
+        var st = $('search-status');
+        if (st) { st.textContent = ''; st.classList.add('hidden'); }
+        var r = $('search-results');
+        if (r) r.innerHTML = '';
+      }
+      function paraChunkRanges() {
+        var ranges = [], curPara = -1, off = 0;
+        state.chunks.forEach(function (c, ci) {
+          if (c.para !== curPara) { curPara = c.para; off = 0; if (!ranges[curPara]) ranges[curPara] = []; }
+          ranges[curPara].push({ ci: ci, start: off, len: c.t.length });
+          off += c.t.length;
+        });
+        return ranges;
+      }
+      function chunkIndexFor(ranges, para, offset) {
+        var list = ranges[para] || [];
+        for (var i = 0; i < list.length; i++) {
+          if (offset < list[i].start + list[i].len) return list[i].ci;
+        }
+        return list.length ? list[list.length - 1].ci : 0;
+      }
+      function doSearch() {
+        var q = $('search-input').value.trim();
+        if (!q || !built) { clearSearch(); return; }
+        var ranges = paraChunkRanges();
+        var hits = [];
+        built.paras.forEach(function (p, pi) {
+          var from = 0;
+          while (from <= p.length - q.length) {
+            var i = p.indexOf(q, from);
+            if (i < 0) break;
+            hits.push({ para: pi, offset: i, ci: chunkIndexFor(ranges, pi, i) });
+            from = i + Math.max(1, q.length);
+            if (hits.length >= 500) break;
+          }
+        });
+        searchState = { q: q, hits: hits, cur: -1 };
+        renderSearchResults();
+        if (hits.length) jumpHit(0);
+        else {
+          var st = $('search-status');
+          st.textContent = '「' + q + '」は本文に見つかりませんでした。';
+          st.classList.remove('hidden');
+        }
+      }
+      function renderSearchResults() {
+        var st = $('search-status');
+        var box = $('search-results');
+        box.innerHTML = '';
+        if (!searchState.q) { st.textContent = ''; st.classList.add('hidden'); return; }
+        var n = searchState.hits.length;
+        st.textContent = n
+          ? '「' + searchState.q + '」 ' + n + '件' + (searchState.cur >= 0 ? '（' + (searchState.cur + 1) + '件目を表示中）' : '') + (n > 100 ? ' ※一覧は最初の100件まで' : '')
+          : '「' + searchState.q + '」は本文に見つかりませんでした。';
+        st.classList.remove('hidden');
+        var q = searchState.q;
+        searchState.hits.slice(0, 100).forEach(function (h, hi) {
+          var para = built.paras[h.para] || '';
+          var from = Math.max(0, h.offset - 16);
+          var to = Math.min(para.length, h.offset + q.length + 16);
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'search-hit' + (hi === searchState.cur ? ' current' : '');
+          if (from > 0) btn.appendChild(document.createTextNode('…'));
+          btn.appendChild(document.createTextNode(para.slice(from, h.offset)));
+          var mk = document.createElement('mark');
+          mk.textContent = para.slice(h.offset, h.offset + q.length);
+          btn.appendChild(mk);
+          btn.appendChild(document.createTextNode(para.slice(h.offset + q.length, to)));
+          if (to < para.length) btn.appendChild(document.createTextNode('…'));
+          btn.addEventListener('click', function () { jumpHit(hi); });
+          box.appendChild(btn);
+        });
+      }
+      function jumpHit(i) {
+        var n = searchState.hits.length;
+        if (!n) return;
+        searchState.cur = ((i % n) + n) % n;
+        seekTo(searchState.hits[searchState.cur].ci);
+        renderSearchResults();
+        $('stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      // ---------- イベント ----------
+      function init() {
+        renderLibrary();
+        setSpeed(800);
+        setFixedCpm(1000);
+        setTempoMode('fixed');
+        setShowContext(true);
+
+        $('btn-back').addEventListener('click', goLibrary);
+        $('btn-fullscreen').addEventListener('click', toggleFullscreen);
+        $('btn-fs-exit').addEventListener('click', exitFullscreenOnly);
+        document.addEventListener('fullscreenchange', onFsChange);
+        document.addEventListener('webkitfullscreenchange', onFsChange);
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && pseudoFs) exitPseudoFs();
+          if (e.key === 'Escape' && rangeMode) setRangeMode(false);
+        });
+        $('dict-close').addEventListener('click', hideDictCard);
+        $('btn-range-mode').addEventListener('click', toggleRangeMode);
+        $('search-go').addEventListener('click', doSearch);
+        $('search-input').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); doSearch(); }
+        });
+        $('search-prev').addEventListener('click', function () { jumpHit(searchState.cur - 1); });
+        $('search-next').addEventListener('click', function () { jumpHit(searchState.cur + 1); });
+        $('btn-finish-back').addEventListener('click', goLibrary);
+        bindWordTap($('stage'));
+        bindWordTap($('ft-body'));
+        bindRangeMode($('stage'));
+        bindRangeMode($('ft-body'));
+        $('stage').addEventListener('click', function () { if (!rangeMode) togglePlay(); });
+        $('stage').addEventListener('keydown', function (e) {
+          if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); togglePlay(); }
+        });
+        $('btn-play').addEventListener('click', togglePlay);
+        $('btn-prev1').addEventListener('click', function () { seekTo(state.idx - 1); });
+        $('btn-next1').addEventListener('click', function () { seekTo(state.idx + 1); });
+        $('btn-para-prev').addEventListener('click', function () { skipPara(-1); });
+        $('btn-para-next').addEventListener('click', function () { skipPara(1); });
+        $('btn-restart').addEventListener('click', function () { state.elapsedBefore = 0; seekTo(0); });
+        $('btn-again').addEventListener('click', function () { state.elapsedBefore = 0; seekTo(0); startPlay(); });
+
+        var prog = $('progress');
+        function seekEvent(e) {
+          var r = prog.getBoundingClientRect();
+          var x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+          var ratio = Math.max(0, Math.min(1, x / r.width));
+          seekTo(Math.floor(ratio * state.chunks.length));
+        }
+        prog.addEventListener('click', seekEvent);
+        prog.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowRight') { e.preventDefault(); seekTo(state.idx + 1); }
+          if (e.key === 'ArrowLeft') { e.preventDefault(); seekTo(state.idx - 1); }
+        });
+
+        $('speed-range').addEventListener('input', function () { setSpeed(Number(this.value)); });
+        $('speed-down').addEventListener('click', function () { setSpeed(state.speed - 100); });
+        $('speed-up').addEventListener('click', function () { setSpeed(state.speed + 100); });
+        $('speed-chips').querySelectorAll('.chip').forEach(function (ch) {
+          ch.addEventListener('click', function () { setSpeed(Number(ch.getAttribute('data-speed'))); });
+        });
+
+        $('tempo-range').addEventListener('input', function () { setFixedCpm(Number(this.value)); });
+        $('tempo-down').addEventListener('click', function () { setFixedCpm(state.fixedCpm - 50); });
+        $('tempo-up').addEventListener('click', function () { setFixedCpm(state.fixedCpm + 50); });
+        $('tempo-chips').querySelectorAll('.chip').forEach(function (ch) {
+          ch.addEventListener('click', function () { setFixedCpm(Number(ch.getAttribute('data-fcpm'))); });
+        });
+        $('pause-comma-range').addEventListener('input', function () { setPauseComma(Number(this.value)); });
+        $('pause-end-range').addEventListener('input', function () { setPauseEnd(Number(this.value)); });
+        $('pause-comma-down').addEventListener('click', function () { setPauseComma(state.pauseCommaSec - 0.05); });
+        $('pause-comma-up').addEventListener('click', function () { setPauseComma(state.pauseCommaSec + 0.05); });
+        $('pause-end-down').addEventListener('click', function () { setPauseEnd(state.pauseEndSec - 0.05); });
+        $('pause-end-up').addEventListener('click', function () { setPauseEnd(state.pauseEndSec + 0.05); });
+        $('pause-chips').querySelectorAll('.chip').forEach(function (ch) {
+          ch.addEventListener('click', function () {
+            var p = ch.getAttribute('data-pause').split(',');
+            setPausePair(Number(p[0]), Number(p[1]));
+          });
+        });
+        updatePauseLabels();
+        $('seg-tempo-mode').querySelectorAll('button').forEach(function (b) {
+          b.addEventListener('click', function () { setTempoMode(b.getAttribute('data-mode')); });
+        });
+
+        $('seg-chunk').querySelectorAll('button').forEach(function (b) {
+          b.addEventListener('click', function () {
+            $('seg-chunk').querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+            b.setAttribute('aria-pressed', 'true');
+            state.maxLen = Number(b.getAttribute('data-len'));
+            // 現在位置の文字数を保ったまま再分割
+            var keepChars = cur() ? cur().start : 0;
+            var wasPlaying = state.playing;
+            stopPlay();
+            built = buildChunks(state.work.text, state.maxLen);
+            state.chunks = built.chunks;
+            state.totalChars = built.total;
+            var ni = state.chunks.findIndex(function (c) { return c.start >= keepChars; });
+            state.idx = ni >= 0 ? ni : state.chunks.length - 1;
+            updateFixedTempoLabel();
+            clearSearch();
+            render();
+            if (wasPlaying) startPlay();
+          });
+        });
+        $('seg-font').querySelectorAll('button').forEach(function (b) {
+          b.addEventListener('click', function () {
+            $('seg-font').querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+            b.setAttribute('aria-pressed', 'true');
+            var st = $('stage');
+            st.classList.remove('fs-small', 'fs-mid', 'fs-large');
+            st.classList.add(b.getAttribute('data-fs'));
+          });
+        });
+        $('seg-context').querySelectorAll('button').forEach(function (b) {
+          b.addEventListener('click', function () { setShowContext(b.getAttribute('data-ctx') === 'on'); });
+        });
+
+        $('btn-fulltext').addEventListener('click', function () {
+          var ft = $('fulltext');
+          ft.classList.toggle('hidden');
+          if (!ft.classList.contains('hidden')) {
+            rebuildFullTextContent();
+            markCurrentPara();
+            ft.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+
+        $('file-input').addEventListener('change', function () {
+          var f = this.files && this.files[0];
+          if (!f) return;
+          var isHtml = /\.html?$/i.test(f.name) || /html/i.test(f.type || '');
+          var reader = new FileReader();
+          reader.onload = function () {
+            if (isHtml) {
+              var r = loadFromHtmlString(decodeHtmlBytes(reader.result), '');
+              if (r && cleanAozoraText(r.text || '').replace(/\s/g, '').length >= 30) {
+                openImported(r.title || f.name.replace(/\.html?$/i, ''), r.author, r.text, '');
+              } else {
+                showLoadError('HTMLファイルから本文を取り出せませんでした。');
+              }
+            } else {
+              var title = f.name.replace(/\.txt$/i, '');
+              loadCustomText(title, decodeTextFile(reader.result));
+            }
+          };
+          reader.onerror = function () { showLoadError('ファイルの読み込みに失敗しました。'); };
+          reader.readAsArrayBuffer(f);
+          this.value = '';
+        });
+        $('paste-toggle').addEventListener('click', function () {
+          $('paste-area').classList.toggle('hidden');
+        });
+        $('paste-go').addEventListener('click', function () {
+          loadCustomText($('paste-title').value.trim(), $('paste-text').value);
+        });
+        document.addEventListener('keydown', function (e) {
+          if ($('view-reader').classList.contains('hidden')) return;
+          var tag = (e.target && e.target.tagName) || '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+          if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+          else if (e.key === 'ArrowRight') seekTo(state.idx + 1);
+          else if (e.key === 'ArrowLeft') seekTo(state.idx - 1);
+          else if (e.key === 'ArrowUp') { e.preventDefault(); bumpTempo(1); }
+          else if (e.key === 'ArrowDown') { e.preventDefault(); bumpTempo(-1); }
+        });
+      }
+
+      init();
+    </script>
+  </body>
+</html>
